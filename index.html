@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPR Practice OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ════════ DESIGN TOKENS — semantic, theme-paired ════════ */
+:root{
+  --primary:#C2410C;--primary-hover:#9A3412;--primary-tint:#FFF1E7;--primary-text:#C2410C;
+  --bg:#F6F7F9;--surface:#FFFFFF;--surface-2:#F1F3F6;--card:#FFFFFF;
+  --border:#E5E8EE;--border-2:#D3D9E2;
+  --text:#0F172A;--t2:#46556B;--t3:#64748B;
+  --blue:#1D4ED8;--blue-tint:#E7EEFF;
+  --green:#15803D;--green-tint:#DCFCE7;
+  --gold:#A16207;--gold-tint:#FEF3C7;
+  --red:#B91C1C;--red-tint:#FEE2E2;
+  --purple:#6D28D9;--purple-tint:#EDE9FE;
+  --teal:#0F766E;--teal-tint:#CCFBF1;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow-md:0 2px 8px rgba(15,23,42,.07),0 1px 2px rgba(15,23,42,.05);
+  --shadow-lg:0 12px 32px rgba(15,23,42,.14);
+  --scrim:rgba(15,23,42,.5);
+  --dep0-bg:#E7EEFF;--dep0-fg:#1D4ED8;--dep1-bg:#DCFCE7;--dep1-fg:#15803D;
+  --dep2-bg:#FEF3C7;--dep2-fg:#A16207;--dep3-bg:#EDE9FE;--dep3-fg:#6D28D9;
+  --dep4-bg:#CCFBF1;--dep4-fg:#0F766E;--dep5-bg:#FFEDD5;--dep5-fg:#C2410C;
+  --mono:'JetBrains Mono',ui-monospace,monospace;--sans:'Inter',system-ui,sans-serif;
+  --sw:252px;--r:10px;--r2:14px;
+  --dur:180ms;--ease:cubic-bezier(.2,.7,.3,1);
+}
+html[data-theme="dark"]{
+  --primary:#F97316;--primary-hover:#FB8C3C;--primary-tint:rgba(249,115,22,.14);--primary-text:#FB923C;
+  --bg:#0B0F17;--surface:#0F1522;--surface-2:#161D2E;--card:#121927;
+  --border:#1F2839;--border-2:#2C3850;
+  --text:#E8ECF4;--t2:#A4AFC0;--t3:#76829A;
+  --blue:#7CA6FF;--blue-tint:rgba(96,165,250,.14);
+  --green:#4ADE80;--green-tint:rgba(52,211,153,.13);
+  --gold:#FACC15;--gold-tint:rgba(251,191,36,.13);
+  --red:#F87171;--red-tint:rgba(248,113,113,.13);
+  --purple:#B79DFB;--purple-tint:rgba(167,139,250,.14);
+  --teal:#40D6C3;--teal-tint:rgba(45,212,191,.13);
+  --shadow-sm:none;--shadow-md:none;--shadow-lg:0 18px 44px rgba(0,0,0,.5);
+  --scrim:rgba(2,6,14,.66);
+  --dep0-bg:rgba(96,165,250,.16);--dep0-fg:#7CA6FF;--dep1-bg:rgba(52,211,153,.14);--dep1-fg:#4ADE80;
+  --dep2-bg:rgba(251,191,36,.13);--dep2-fg:#FACC15;--dep3-bg:rgba(167,139,250,.15);--dep3-fg:#B79DFB;
+  --dep4-bg:rgba(45,212,191,.14);--dep4-fg:#40D6C3;--dep5-bg:rgba(249,115,22,.15);--dep5-fg:#FB923C;
+}
+/* ════════ BASE ════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:8px;border:2px solid var(--bg)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+button{font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.ic{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-3px}
+.ic-lg{width:20px;height:20px}
+/* ════════ LOGIN ════════ */
+.login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:400px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:38px;box-shadow:var(--shadow-lg)}
+.login-logo{font-size:38px;font-weight:800;color:var(--primary-text);letter-spacing:-2px;text-align:center}
+.login-sub{font-size:12px;color:var(--t2);text-align:center;margin:8px 0 28px;line-height:1.7}
+.login-role{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.role-btn{padding:14px 12px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);cursor:pointer;text-align:center;transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.role-btn:hover{border-color:var(--border-2)}
+.role-btn.sel{border-color:var(--primary);background:var(--primary-tint)}
+.role-btn-title{font-weight:700;font-size:13.5px}
+.role-btn.sel .role-btn-title{color:var(--primary-text)}
+.role-btn-sub{font-size:10px;color:var(--t3);font-family:var(--mono);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.login-err{color:var(--red);font-size:12px;margin-top:12px;text-align:center;min-height:18px;font-weight:500}
+/* ════════ APP SHELL ════════ */
+.app{display:none;min-height:100vh}
+.app.authed{display:flex}
+.sidebar{width:var(--sw);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;overflow-y:auto}
+.main{margin-left:var(--sw);flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:60px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50}
+.content{padding:28px;flex:1;max-width:1640px;width:100%}
+.view{display:none}.view.active{display:block;animation:viewIn .22s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+/* sidebar */
+.sb-logo{padding:22px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sb-mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#F97316,#C2410C);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.5px;box-shadow:var(--shadow-sm)}
+.sb-name{font-size:13px;font-weight:700;line-height:1.3}
+.sb-name small{display:block;font-size:10px;color:var(--t3);font-weight:500;margin-top:1px}
+.sb-role{margin:14px 14px 4px;border-radius:var(--r);padding:8px 12px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.sb-role.admin{background:var(--primary-tint);color:var(--primary-text)}
+.sb-role.viewer{background:var(--blue-tint);color:var(--blue)}
+.sb-role button{background:none;border:none;color:inherit;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px}
+.sb-section{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--t3);padding:18px 22px 7px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 14px;margin:1px 10px;border-radius:var(--r);cursor:pointer;color:var(--t2);font-size:13.5px;font-weight:600;transition:background var(--dur) var(--ease),color var(--dur) var(--ease);position:relative;min-height:40px}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:var(--primary-tint);color:var(--primary-text)}
+.nav-item.active::before{content:'';position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--primary)}
+.nav-count{position:absolute;right:12px;background:var(--red);color:#fff;font-size:10px;font-weight:700;font-family:var(--mono);min-width:19px;height:19px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.nav-count.zero{display:none}
+.sb-footer{margin-top:auto;padding:16px 22px;border-top:1px solid var(--border);font-size:11px;color:var(--t3);line-height:1.7}
+/* topbar */
+.topbar-title{font-size:16.5px;font-weight:700;letter-spacing:-.2px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-date{font-size:12px;color:var(--t3);font-weight:500}
+.icon-btn{width:38px;height:38px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--t2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all var(--dur) var(--ease)}
+.icon-btn:hover{border-color:var(--border-2);color:var(--text);background:var(--surface-2)}
+/* ════════ BUTTONS ════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;min-height:38px;border-radius:var(--r);font-weight:600;font-size:13px;cursor:pointer;border:1px solid transparent;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease),transform 120ms var(--ease);user-select:none}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:var(--shadow-sm)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-ghost{background:var(--surface);border-color:var(--border);color:var(--t2)}
+.btn-ghost:hover{border-color:var(--border-2);color:var(--text);background:var(--surface-2)}
+.btn-sm{padding:6px 12px;min-height:32px;font-size:12px;border-radius:8px}
+.btn-green{background:var(--green-tint);color:var(--green);border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+.btn-green:hover{border-color:var(--green)}
+.btn-blue{background:var(--blue-tint);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 30%,transparent)}
+.btn-blue:hover{border-color:var(--blue)}
+.btn-red{background:var(--red-tint);color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,transparent)}
+.btn-red:hover{border-color:var(--red)}
+.btn-gold{background:var(--gold-tint);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 35%,transparent)}
+.btn-gold:hover{border-color:var(--gold)}
+body.viewer .admin-only{display:none!important}
+/* ════════ KPI ════════ */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:26px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:18px 20px;box-shadow:var(--shadow-sm);transition:box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.kpi-card:hover{box-shadow:var(--shadow-md);border-color:var(--border-2)}
+.kpi-label{font-size:11px;font-weight:600;letter-spacing:.07em;color:var(--t3);text-transform:uppercase;margin-bottom:10px}
+.kpi-val{font-size:28px;font-weight:800;font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1.05}
+.kpi-val.orange{color:var(--primary-text)}.kpi-val.blue{color:var(--blue)}.kpi-val.red{color:var(--red)}
+.kpi-val.green{color:var(--green)}.kpi-val.gold{color:var(--gold)}.kpi-val.teal{color:var(--teal)}
+.kpi-sub{font-size:11.5px;color:var(--t3);margin-top:6px}
+.kpi-card.orange{border-top:3px solid var(--primary)}.kpi-card.blue{border-top:3px solid var(--blue)}
+.kpi-card.red{border-top:3px solid var(--red)}.kpi-card.green{border-top:3px solid var(--green)}
+.kpi-card.gold{border-top:3px solid var(--gold)}.kpi-card.teal{border-top:3px solid var(--teal)}
+/* ════════ TABLES ════════ */
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow-x:auto;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--surface-2)}
+th{padding:11px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--t3);text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:middle;font-variant-numeric:tabular-nums}
+td.num,th.num{text-align:right;font-family:var(--mono);font-size:12.5px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background 120ms var(--ease)}
+tbody tr:hover{background:var(--surface-2)}
+.tbl-empty{text-align:center;color:var(--t3);padding:36px;font-size:13px}
+.mono{font-family:var(--mono);font-size:12.5px}
+/* ════════ BADGES ════════ */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.badge-blue{background:var(--blue-tint);color:var(--blue)}
+.badge-green{background:var(--green-tint);color:var(--green)}
+.badge-red{background:var(--red-tint);color:var(--red)}
+.badge-gold{background:var(--gold-tint);color:var(--gold)}
+.badge-orange{background:var(--primary-tint);color:var(--primary-text)}
+.badge-purple{background:var(--purple-tint);color:var(--purple)}
+.badge-teal{background:var(--teal-tint);color:var(--teal)}
+.badge-gray{background:var(--surface-2);color:var(--t2);border:1px solid var(--border)}
+/* ════════ PAGE / GROUPS ════════ */
+.page-hdr{margin-bottom:22px}
+.page-hdr h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.page-hdr p{color:var(--t2);font-size:13px;margin-top:4px}
+.group-hdr{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:22px 0 12px;display:flex;align-items:center;gap:8px}
+.info-banner{border-radius:var(--r2);padding:14px 18px;margin-bottom:20px;font-size:12.5px;line-height:1.7;border:1px solid}
+.info-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:999px}
+/* ════════ DEPLOYMENT BOARD ════════ */
+.board-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow-x:auto;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+.board{display:grid;min-width:960px}
+.board-cell{padding:6px 4px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);min-height:44px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.board-staff{justify-content:flex-start;padding-left:16px;font-weight:600;font-size:12.5px;background:var(--surface-2);position:sticky;left:0;z-index:5;min-width:175px}
+.board-hdr{background:var(--surface-2);font-weight:700;font-size:10px;color:var(--t3);letter-spacing:.04em;flex-direction:column;gap:1px;min-height:46px}
+.board-hdr.today{color:var(--primary-text);background:var(--primary-tint)}
+.board-hdr.closed{opacity:.5}
+.dep-block{width:100%;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;overflow:hidden;white-space:nowrap;padding:0 4px;transition:filter 120ms var(--ease),transform 120ms var(--ease)}
+.dep-block:hover{filter:brightness(.96);transform:scale(1.03)}
+html[data-theme="dark"] .dep-block:hover{filter:brightness(1.25)}
+.dep-c0{background:var(--dep0-bg);color:var(--dep0-fg)}.dep-c1{background:var(--dep1-bg);color:var(--dep1-fg)}
+.dep-c2{background:var(--dep2-bg);color:var(--dep2-fg)}.dep-c3{background:var(--dep3-bg);color:var(--dep3-fg)}
+.dep-c4{background:var(--dep4-bg);color:var(--dep4-fg)}.dep-c5{background:var(--dep5-bg);color:var(--dep5-fg)}
+.dep-borrowed{outline:1.5px dashed currentColor;outline-offset:-2px}
+.cell-off{background:var(--surface-2)}
+.cell-free{color:var(--t3);opacity:.4}
+/* ════════ MODAL ════════ */
+.modal-bg{display:none;position:fixed;inset:0;background:var(--scrim);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex;animation:fadeIn .18s var(--ease)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:28px;width:580px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modalIn .22s var(--ease)}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.modal-title{font-size:16px;font-weight:800;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;letter-spacing:-.2px}
+.modal-close{background:none;border:none;color:var(--t3);cursor:pointer;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all 120ms var(--ease)}
+.modal-close:hover{background:var(--surface-2);color:var(--text)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+label{font-size:11.5px;font-weight:600;color:var(--t2)}
+input,select{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:9px 12px;min-height:40px;color:var(--text);font-family:var(--sans);font-size:13.5px;width:100%;outline:none;transition:border-color var(--dur) var(--ease)}
+input:hover,select:hover{border-color:var(--border-2)}
+input:focus,select:focus{border-color:var(--primary)}
+select option{background:var(--surface);color:var(--text)}
+input[type="date"]{font-family:var(--mono);font-size:12.5px}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+.conflict-box{margin-top:14px;border-radius:var(--r);padding:12px 14px;font-size:12px;line-height:1.7;display:none;border:1px solid}
+.conflict-box.warn{display:block;background:var(--red-tint);border-color:color-mix(in srgb,var(--red) 30%,transparent);color:var(--red)}
+.conflict-box.ok{display:block;background:var(--green-tint);border-color:color-mix(in srgb,var(--green) 28%,transparent);color:var(--green)}
+/* ════════ CALENDAR ════════ */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-dayname{text-align:center;font-size:10.5px;font-weight:700;color:var(--t3);padding:6px 0;letter-spacing:.05em}
+.cal-day{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 4px;text-align:center;cursor:pointer;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:border-color 120ms var(--ease),transform 120ms var(--ease)}
+.cal-day:hover{border-color:var(--border-2);transform:scale(1.04)}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default;transform:none}
+.cal-day.saturday{background:var(--surface-2)}
+.cal-day.holiday{background:var(--gold-tint);border-color:color-mix(in srgb,var(--gold) 30%,transparent)}
+.cal-day.firm-holiday{background:var(--purple-tint);border-color:color-mix(in srgb,var(--purple) 30%,transparent)}
+.cal-day-num{font-size:13.5px;font-weight:600;font-family:var(--mono)}
+.cal-day.working .cal-day-num{color:var(--text)}
+.cal-day.saturday .cal-day-num{color:var(--t3)}
+.cal-day.holiday .cal-day-num{color:var(--gold)}
+.cal-day.firm-holiday .cal-day-num{color:var(--purple)}
+.cal-day-label{font-size:8.5px;font-weight:700;letter-spacing:.04em}
+.cal-day.working .cal-day-label{color:var(--green);opacity:.7}
+.cal-day.saturday .cal-day-label{color:var(--t3)}
+.cal-day.holiday .cal-day-label{color:var(--gold)}
+.cal-day.firm-holiday .cal-day-label{color:var(--purple)}
+.cal-stats{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cal-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 18px;text-align:center;box-shadow:var(--shadow-sm)}
+.cal-stat-val{font-size:19px;font-weight:800;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.cal-stat-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;font-weight:600}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+/* ════════ TOAST ════════ */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--t3);border-radius:var(--r);padding:13px 18px;font-size:12.5px;font-weight:500;animation:slideIn .25s var(--ease);max-width:400px;box-shadow:var(--shadow-lg)}
+.toast.success{border-left-color:var(--green);color:var(--green)}
+.toast.warn{border-left-color:var(--gold);color:var(--gold)}
+.toast.err{border-left-color:var(--red);color:var(--red)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:none;opacity:1}}
+/* ════════ MISC ════════ */
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-chip{padding:6px 15px;min-height:32px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--t2);font-size:12px;cursor:pointer;font-weight:600;transition:all 120ms var(--ease)}
+.filter-chip:hover{border-color:var(--border-2);color:var(--text)}
+.filter-chip.active{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-text)}
+.avail-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow-sm)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.task-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:15px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm);flex-wrap:wrap}
+.settings-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:22px;box-shadow:var(--shadow-sm)}
+/* cockpit bars */
+.hbar{height:9px;border-radius:5px;background:var(--surface-2);overflow:hidden;min-width:90px;flex:1}
+.hbar>div{height:100%;border-radius:5px;transition:width .3s var(--ease)}
+.aging-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:12.5px}
+.aging-label{width:90px;color:var(--t2);font-weight:600}
+.aging-val{font-family:var(--mono);font-size:12px;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.cockpit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+@media(max-width:1100px){.cockpit-grid{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .sidebar{width:64px}
+  .sidebar .sb-name,.sidebar .sb-section,.sidebar .nav-item span.nav-label,.sidebar .sb-footer,.sidebar .sb-role span.role-label{display:none}
+  .main{margin-left:64px}
+  .nav-item{justify-content:center;padding:10px}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+<symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+<symbol id="i-brief" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+<symbol id="i-build" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M9 6h.01M15 6h.01M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+</svg>
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div style="display:flex;justify-content:center;margin-bottom:10px"><div class="sb-mark" style="width:54px;height:54px;font-size:19px;border-radius:15px">GPR</div></div>
+    <div style="font-size:18px;font-weight:800;text-align:center;letter-spacing:-.4px">Practice OS</div>
+    <div class="login-sub">G.P. Rajbahak &amp; Co., Chartered Accountants<br>FY 2082/83 · Kamalpokhari, Kathmandu</div>
+    <div class="login-role">
+      <div class="role-btn sel" id="role-admin" onclick="selRole('admin')">
+        <div class="role-btn-title">Admin</div>
+        <div class="role-btn-sub">Full Edit Access</div>
+      </div>
+      <div class="role-btn" id="role-viewer" onclick="selRole('viewer')">
+        <div class="role-btn-title">Partner / Manager</div>
+        <div class="role-btn-sub">View Only</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Access PIN</label>
+      <input type="password" id="login-pin" placeholder="Enter PIN" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center" onclick="doLogin()">Enter</button>
+    <div class="login-err" id="login-err"></div>
+    <div style="font-size:9px;color:var(--t3);font-family:var(--mono);text-align:center;margin-top:14px">Default PINs — Admin: GPR@2082 · Viewer: GPR2082</div>
+  </div>
+</div>
+
+<div class="app" id="app">
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-mark">GPR</div>
+    <div class="sb-name">Practice OS<small>FY 2082/83</small></div>
+  </div>
+  <div class="sb-role admin" id="sb-role"><span class="role-label">Admin</span><button onclick="logout()" aria-label="Sign out"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg> exit</button></div>
+  <div class="sb-section">Workflow</div>
+  <div class="nav-item" data-view="actions"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span class="nav-label">Action Center</span><span class="nav-count zero" id="nc-actions">0</span></div>
+  <div class="nav-item" data-view="cockpit"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="nav-label">Partner Cockpit</span></div>
+  <div class="sb-section">Deployment</div>
+  <div class="nav-item active" data-view="today"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg><span class="nav-label">Today</span><span class="nav-count zero" id="nc-today">0</span></div>
+  <div class="nav-item" data-view="daysheet"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="nav-label">Day Sheet (11 AM)</span></div>
+  <div class="nav-item" data-view="board"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-label">Deployment Board</span></div>
+  <div class="nav-item" data-view="avail"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="nav-label">Availability Finder</span></div>
+  <div class="nav-item" data-view="log"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="nav-label">Daily Actual Log</span></div>
+  <div class="sb-section">Registers</div>
+  <div class="nav-item" data-view="assignments"><svg class="ic" aria-hidden="true"><use href="#i-brief"/></svg><span class="nav-label">Assignments</span></div>
+  <div class="nav-item" data-view="billing"><svg class="ic" aria-hidden="true"><use href="#i-bank"/></svg><span class="nav-label">Billing &amp; AR</span><span class="nav-count zero" id="nc-billing">0</span></div>
+  <div class="nav-item" data-view="calendar"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="nav-label">Firm Calendar</span></div>
+  <div class="nav-item" data-view="compliance"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span class="nav-label">Compliance Deadlines</span><span class="nav-count zero" id="nc-comp">0</span></div>
+  <div class="sb-section">Masters</div>
+  <div class="nav-item" data-view="clients"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg><span class="nav-label">Clients</span></div>
+  <div class="nav-item" data-view="staff"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">Staff</span></div>
+  <div class="sb-section">Data</div>
+  <div class="nav-item" data-view="backup"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span class="nav-label">Backup &amp; Sync</span></div>
+  <div class="sb-footer">Kamalpokhari, Kathmandu<br><span id="sb-clock">—</span></div>
+</nav>
+<main class="main">
+  <header class="topbar">
+    <span class="topbar-title" id="topbar-title">Today</span>
+    <div class="topbar-right">
+      <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light/dark theme" title="Toggle theme"><svg class="ic" aria-hidden="true"><use id="theme-icon" href="#i-moon"/></svg></button>
+      <button class="btn btn-sm btn-ghost" id="fs-status" onclick="reconnectFolder()" title="Google Drive sync — click to reconnect"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span id="fs-label">Connect Drive</span></button>
+      <span class="topbar-date" id="topbar-date"></span>
+      <button class="btn btn-primary btn-sm admin-only" onclick="openDeployModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Deploy Staff</button>
+    </div>
+  </header>
+  <div class="content">
+
+  <!-- TODAY -->
+  <div id="view-today" class="view active">
+    <div class="kpi-grid" id="today-kpis"></div>
+    <div class="group-hdr" style="color:var(--blue);justify-content:space-between;display:flex;align-items:center">
+      <span>▌ Deployed Today — Grouped by Client</span>
+      <span style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0">
+        <label style="margin:0">Sort by</label>
+        <select id="today-sort" onchange="renderToday()" style="width:auto;padding:5px 10px;font-size:11px">
+          <option value="fee">Fees at Stake (High → Low)</option>
+          <option value="deadline">Nearest Deadline First</option>
+          <option value="partner">Partner</option>
+          <option value="head">Team Size (Large → Small)</option>
+        </select>
+      </span>
+    </div>
+    <div id="today-deployed"></div>
+    <div class="group-hdr" style="color:var(--green)">▌ Free / In Office Today</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Staff</th><th>Designation</th><th>Team</th><th>Last Deployment Ended</th><th class="admin-only">Action</th></tr></thead><tbody id="today-free"></tbody></table></div>
+    <div class="group-hdr" style="color:var(--red)">▌ Deployments Expiring / Expired — Needs Closure</div>
+    <div id="today-expiring"></div>
+  </div>
+
+  <!-- ACTION CENTER -->
+  <div id="view-actions" class="view">
+    <div style="background:linear-gradient(90deg,var(--primary-dim),transparent);border:1px solid rgba(249,115,22,.2);border-radius:var(--r2);padding:13px 16px;margin-bottom:18px;font-family:var(--mono);font-size:11px;color:var(--t2);line-height:1.7">
+      <strong style="color:var(--primary)">AUTOMATED QUEUE:</strong> Every task below is computed live from firm data — nothing is remembered by people. Completion triggers billing & WP countdowns; invoices trigger follow-up cycles based on each client's credit days. New HR/billing staff see exactly what to do on day one.
+    </div>
+    <div class="kpi-grid" id="ac-kpis"></div>
+    <div id="action-list"></div>
+  </div>
+
+  <!-- BILLING -->
+  <div id="view-billing" class="view">
+    <div class="page-hdr"><h1>Billing & Receivables</h1><p>Due date = invoice date + client credit days · escalation runs automatically after due</p></div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>Assignment</th><th>Client</th><th>Billing Contact</th><th>Invoice</th>
+      <th class="num">Amount ₨</th><th class="num">Received ₨</th><th class="num">Outstanding ₨</th>
+      <th>Due Date</th><th class="num">Overdue</th><th>Follow-ups</th><th class="admin-only">Action</th>
+    </tr></thead><tbody id="tbl-billing"></tbody></table></div>
+  </div>
+
+  <!-- PARTNER COCKPIT -->
+  <div id="view-cockpit" class="view">
+    <div class="page-hdr"><h1>Partner Cockpit</h1><p>One screen — every engagement, every rupee, every deadline. Updated live.</p></div>
+    <div class="kpi-grid" id="ck-kpis"></div>
+    <div class="cockpit-grid">
+      <div class="settings-card">
+        <div style="font-weight:800;margin-bottom:14px">Receivables Aging</div>
+        <div id="ck-aging"></div>
+      </div>
+      <div class="settings-card">
+        <div style="font-weight:800;margin-bottom:14px">Staff Utilization — This Month</div>
+        <div id="ck-util"></div>
+      </div>
+    </div>
+    <div class="group-hdr" style="color:var(--blue)">By Partner</div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>Partner</th><th class="num">Engagements</th><th class="num">Active</th><th class="num">Fees ₨</th><th class="num">Billed ₨</th><th class="num">Collected ₨</th><th class="num">Outstanding ₨</th>
+    </tr></thead><tbody id="ck-partner"></tbody></table></div>
+    <div class="group-hdr" style="color:var(--primary-text)">All Engagements — Live Status</div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>ID</th><th>Client</th><th>Partner</th><th>Stage</th><th>Deadline</th><th class="num">Fee ₨</th><th>Fee Burn</th><th class="num">Outstanding ₨</th><th>Flags</th>
+    </tr></thead><tbody id="ck-engagements"></tbody></table></div>
+  </div>
+
+  <!-- COMPLIANCE -->
+  <div id="view-compliance" class="view">
+    <div class="page-hdr" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+      <div><h1>Compliance Deadlines</h1><p>Statutory due dates per client — VAT, TDS, income tax, OCR, renewals. Feeds the Action Center automatically.</p></div>
+      <button class="btn btn-primary admin-only" onclick="openCompModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add Deadline</button>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>Client</th><th>Obligation</th><th>Frequency</th><th>Due Date</th><th class="num">Days Left</th><th>Partner</th><th>Status</th><th class="admin-only">Action</th>
+    </tr></thead><tbody id="tbl-comp"></tbody></table></div>
+  </div>
+
+  <!-- DAY SHEET -->
+  <div id="view-daysheet" class="view">
+    <div class="page-hdr">
+      <h1>Day Sheet — Bulk Daily Entry</h1>
+      <p>Admin routine: after 11 AM, check HR attendance file, then confirm whereabouts here in one pass. Office hours 9:30 AM.</p>
+    </div>
+    <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap">
+      <div class="form-group"><label>Date</label><input type="date" id="ds-date" onchange="renderDaySheet()"></div>
+      <button class="btn btn-primary admin-only" onclick="saveDaySheet()"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Save Day Sheet</button>
+      <span id="ds-status" style="font-family:var(--mono);font-size:11px;color:var(--t2)"></span>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>Include</th><th>Staff</th><th>Planned Today (auto)</th><th>Log To Assignment</th><th>Location</th><th>Days</th><th>State</th>
+    </tr></thead><tbody id="tbl-daysheet"></tbody></table></div>
+  </div>
+
+  <!-- BOARD -->
+  <div id="view-board" class="view">
+    <div class="page-hdr" style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h1>Deployment Board</h1><p>14-day rolling grid · plan blocks per staff · dashed border = borrowed</p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="boardShift(-7)"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Week</button>
+        <button class="btn btn-ghost btn-sm" onclick="boardShift(0)">Today</button>
+        <button class="btn btn-ghost btn-sm" onclick="boardShift(7)">Week<svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button class="btn btn-primary btn-sm admin-only" onclick="openDeployModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Deploy</button>
+      </div>
+    </div>
+    <div class="legend" id="board-legend"></div>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+  </div>
+
+  <!-- AVAILABILITY -->
+  <div id="view-avail" class="view">
+    <div class="page-hdr"><h1>Availability Finder</h1><p>Answer "who can I send?" before committing to a client</p></div>
+    <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap">
+      <div class="form-group"><label>From</label><input type="date" id="av-from"></div>
+      <div class="form-group"><label>To</label><input type="date" id="av-to"></div>
+      <div class="form-group"><label>Designation</label><select id="av-desig"><option>All</option><option>Senior Associate</option><option>Associate</option><option>Article Staff</option></select></div>
+      <button class="btn btn-primary" onclick="findAvailable()">Find Available Staff</button>
+    </div>
+    <div id="avail-results"></div>
+  </div>
+
+  <!-- DAILY LOG -->
+  <div id="view-log" class="view">
+    <div class="page-hdr" style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h1>Daily Actual Log</h1><p>Actuals vs plan · cost = salary ÷ working days × days logged</p></div>
+      <button class="btn btn-primary admin-only" onclick="openLogModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Log Actual Day</button>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>Date</th><th>Staff</th><th>Assignment</th><th>Client</th><th>Location</th>
+      <th class="num">Days</th><th class="num">Rate ₨</th><th class="num">Cost ₨</th><th>Plan Match</th>
+    </tr></thead><tbody id="tbl-log"></tbody></table></div>
+  </div>
+
+  <!-- ASSIGNMENTS -->
+  <div id="view-assignments" class="view">
+    <div class="page-hdr" style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h1>Assignment Register</h1><p>Engagements with planned windows — deployment blocks attach to these</p></div>
+      <button class="btn btn-primary admin-only" onclick="openAsgnModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New Assignment</button>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>ID</th><th>Client</th><th>Service</th><th>Partner</th><th>Leader</th>
+      <th>Planned Window</th><th class="num">Fee ₨</th><th class="num">Planned MD</th><th class="num">Actual MD</th><th class="num">Cost ₨</th><th>Status</th>
+    </tr></thead><tbody id="tbl-assignments"></tbody></table></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div id="view-calendar" class="view">
+    <div class="page-hdr"><h1>Firm Calendar — FY 2082/83</h1><p>Click a day to cycle status (admin) · drives working-day cost rates</p></div>
+    <div class="cal-stats" id="cal-stats"></div>
+    <div class="cal-nav">
+      <button class="btn btn-ghost" onclick="calPrev()" aria-label="Previous month"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Prev</button>
+      <div style="text-align:center">
+        <div style="font-size:16px;font-weight:800" id="cal-month-name"></div>
+        <div style="font-size:11px;color:var(--t2);font-family:var(--mono)" id="cal-month-np"></div>
+      </div>
+      <button class="btn btn-ghost" onclick="calNext()" aria-label="Next month">Next<svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px">
+      <div class="cal-grid" id="cal-daynames"></div>
+      <div style="margin-top:4px" class="cal-grid" id="cal-grid"></div>
+    </div>
+  </div>
+
+  <!-- CLIENTS -->
+  <div id="view-clients" class="view">
+    <div class="page-hdr" style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h1>Client Master</h1><p>Billing contact captured now — powers Phase 3 payment follow-up</p></div>
+      <button class="btn btn-primary admin-only" onclick="openClientModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add Client</button>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>Code</th><th>Name</th><th>Industry</th><th>Partner</th><th>Primary Contact</th><th>Billing Contact</th><th>Credit Days</th><th>Status</th>
+    </tr></thead><tbody id="tbl-clients"></tbody></table></div>
+  </div>
+
+  <!-- STAFF -->
+  <div id="view-staff" class="view">
+    <div class="page-hdr" style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h1>Staff Master</h1><p>Deployment history per person · salary admin-gated</p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm admin-only" onclick="toggleCostView()"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Salary View</button>
+        <button class="btn btn-primary btn-sm admin-only" onclick="openStaffModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add Staff</button>
+      </div>
+    </div>
+    <div id="cost-panel" style="display:none;background:var(--red-dim);border:1px solid rgba(248,113,113,.25);border-radius:var(--r);padding:14px;margin-bottom:14px;font-family:var(--mono);font-size:12px">
+      <strong style="color:var(--red);display:inline-flex;align-items:center;gap:7px"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Salary & Daily Rates — Admin Only</strong>
+      <div id="cost-table" style="margin-top:10px"></div>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>Code</th><th>Name</th><th>Designation</th><th>Partner Team</th><th>Currently At</th><th>Until</th><th>Next Booking</th><th>Status</th>
+    </tr></thead><tbody id="tbl-staff"></tbody></table></div>
+  </div>
+
+  <!-- BACKUP -->
+  <div id="view-backup" class="view">
+    <div class="page-hdr"><h1>Backup &amp; Sync</h1><p>Google Drive cloud storage · export/import as manual fallback</p></div>
+    <div style="background:var(--blue-tint);border:1px solid rgba(96,165,250,.25);border-radius:var(--r2);padding:16px 18px;margin-bottom:18px;font-family:var(--mono);font-size:11px;line-height:1.9;color:var(--t2);max-width:740px">
+      <strong style="color:var(--blue)">HOW DATA IS STORED</strong><br>
+      Data is saved in <strong>browser localStorage</strong> on every change (fast, automatic). When connected to Google Drive, every change is also synced to <strong>gpr_data.json</strong> in your Google Drive automatically.<br>
+      <strong style="color:var(--green)">Best practice:</strong> Admin signs in to Google Drive once per session → all changes auto-sync to cloud → Partners open the same app URL → sign in with the same Google account → get the latest data instantly.<br>
+      <strong style="color:var(--gold)">Fallback:</strong> If Drive is not connected, Admin uses Export every evening and Partners import the file manually.
+      <div id="last-export" style="margin-top:8px;color:var(--t3)"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:740px">
+      <div style="background:var(--blue-tint);border:1px solid rgba(29,78,216,.3);border-radius:var(--r2);padding:20px;grid-column:1/-1">
+        <div style="font-weight:800;margin-bottom:8px;color:var(--blue);display:flex;align-items:center;gap:8px"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>Google Drive (Recommended)</div>
+        <p style="font-size:11px;color:var(--t2);font-family:var(--mono);line-height:1.8;margin-bottom:12px">
+          Sign in with Google to auto-save your database to <strong>gpr_data.json</strong> in your Google Drive.<br>
+          All firm members sign in with the <strong>same Google account</strong> to share one live database — Admin writes, Partners read.<br>
+          <span style="color:var(--gold)">Sign in once per browser session. Your token stays active until you close the tab.</span>
+        </p>
+        <button class="btn btn-blue" onclick="connectDataFolder()"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>Connect Google Drive</button>
+        <span id="fs-detail" style="font-family:var(--mono);font-size:10px;color:var(--t3);margin-left:10px"></span>
+        <details style="margin-top:16px">
+          <summary style="cursor:pointer;font-size:11px;color:var(--t3);font-family:var(--mono);font-weight:600">First-time setup — click to expand</summary>
+          <div style="font-family:var(--mono);font-size:10.5px;line-height:2;margin-top:10px;color:var(--t2);background:var(--surface-2);border-radius:var(--r);padding:14px">
+            <strong style="color:var(--text)">Step 1 — Google Cloud project:</strong><br>
+            &nbsp;Go to <strong>console.cloud.google.com</strong> → New Project → Name it <em>GPR Practice OS</em><br>
+            <strong style="color:var(--text)">Step 2 — Enable Google Drive API:</strong><br>
+            &nbsp;APIs &amp; Services → Library → search <em>Google Drive API</em> → Enable<br>
+            <strong style="color:var(--text)">Step 3 — Create OAuth 2.0 credentials:</strong><br>
+            &nbsp;APIs &amp; Services → Credentials → + Create Credentials → OAuth 2.0 Client ID<br>
+            &nbsp;Application type = <em>Web application</em><br>
+            &nbsp;Authorized JavaScript origins — add: <strong style="color:var(--primary)" id="setup-origin">loading…</strong><br>
+            &nbsp;(After hosting the app online, add that URL here too)<br>
+            <strong style="color:var(--text)">Step 4 — Paste your Client ID into this file:</strong><br>
+            &nbsp;Open this HTML file in any text editor (Notepad, VS Code) → find the line:<br>
+            &nbsp;<code style="color:var(--gold)">const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID_HERE…';</code><br>
+            &nbsp;Replace <code>YOUR_CLIENT_ID_HERE…</code> with the Client ID you just created → Save → Reopen<br>
+            <strong style="color:var(--text)">Step 5 — Host online (optional but recommended):</strong><br>
+            &nbsp;Upload this HTML file to <strong>Netlify</strong> (netlify.com → drag &amp; drop, free) or <strong>GitHub Pages</strong>.<br>
+            &nbsp;This gives all staff a single URL to open the app from any device.<br>
+            &nbsp;Add the deployed HTTPS URL to "Authorized JavaScript origins" in Step 3.<br>
+            <div style="margin-top:8px;padding:8px;background:var(--gold-tint);border-radius:6px;color:var(--gold)">
+              For shared access: all staff use ONE firm Google account (e.g. office@gprajbahak.com.np).<br>
+              Or Admin shares the gpr_data.json file in Google Drive with each partner's email (right-click → Share).
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="settings-card">
+        <div style="font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Export (Manual Backup)</div>
+        <p style="font-size:11px;color:var(--t2);font-family:var(--mono);margin-bottom:14px;line-height:1.6">Download full dataset (.json) — use when Drive is not connected.</p>
+        <button class="btn btn-primary" onclick="exportData()">Download Backup</button>
+      </div>
+      <div class="settings-card">
+        <div style="font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Import</div>
+        <p style="font-size:11px;color:var(--t2);font-family:var(--mono);margin-bottom:10px;line-height:1.6">Replaces this browser's data with the file.</p>
+        <input type="file" id="import-file" accept=".json" style="margin-bottom:10px">
+        <button class="btn btn-ghost" onclick="importData()">Import</button>
+      </div>
+      <div class="admin-only" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px;grid-column:1/-1">
+        <div style="font-weight:800;margin-bottom:8px;color:var(--red)">Reset</div>
+        <button class="btn btn-red" onclick="resetData()">Reset to Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  </div>
+</main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modal-deploy"><div class="modal">
+  <div class="modal-title">Deploy Staff (Plan Block)<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-deploy')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Staff</label><select id="d-staff" onchange="checkConflict()"></select></div>
+    <div class="form-group"><label>Assignment</label><select id="d-asgn"></select></div>
+    <div class="form-group"><label>From</label><input type="date" id="d-from" onchange="checkConflict()"></div>
+    <div class="form-group"><label>To</label><input type="date" id="d-to" onchange="checkConflict()"></div>
+    <div class="form-group full"><label>Role on Job</label><select id="d-role"><option>Team Member</option><option>Team Leader</option><option>Reviewer</option></select></div>
+  </div>
+  <div class="conflict-box" id="d-conflict"></div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-deploy')">Cancel</button>
+    <button class="btn btn-primary" id="d-save-btn" onclick="saveDeploy(false)">Deploy</button>
+    <button class="btn btn-gold" id="d-borrow-btn" style="display:none" onclick="saveDeploy(true)">Borrow Anyway →</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-log"><div class="modal">
+  <div class="modal-title">Log Actual Day<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-log')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Date</label><input type="date" id="l-date" onchange="updateLogPreview()"></div>
+    <div class="form-group"><label>Staff</label><select id="l-staff" onchange="updateLogPreview()"></select></div>
+    <div class="form-group"><label>Assignment</label><select id="l-asgn"></select></div>
+    <div class="form-group"><label>Location</label><select id="l-loc"><option>Client Site</option><option>Firm Office</option><option>Remote / Home</option></select></div>
+    <div class="form-group"><label>Days</label><select id="l-days" onchange="updateLogPreview()"><option value="1">1 — Full</option><option value="0.5">0.5 — Half</option><option value="0.25">0.25 — Quarter</option></select></div>
+    <div class="form-group"><label>Remarks</label><input type="text" id="l-remarks"></div>
+  </div>
+  <div id="l-preview" style="margin-top:13px;background:var(--card2);border:1px solid var(--border2);border-radius:var(--r);padding:11px;font-family:var(--mono);font-size:11px;color:var(--t2)">—</div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-log')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveLogEntry()">Save</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-asgn"><div class="modal">
+  <div class="modal-title">New Assignment<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-asgn')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Client</label><select id="a-client"></select></div>
+    <div class="form-group"><label>Service</label><select id="a-service">
+      <option>Statutory Audit</option><option>Internal Audit</option><option>INGO/NGO Audit</option>
+      <option>Tax Filing - Income Tax</option><option>Tax Filing - VAT</option><option>TDS Advisory</option>
+      <option>Forensic Accounting</option><option>Advisory / Consulting</option><option>Retainer (Monthly)</option><option>Due Diligence</option></select></div>
+    <div class="form-group"><label>Partner</label><select id="a-partner"></select></div>
+    <div class="form-group"><label>Team Leader</label><select id="a-leader"></select></div>
+    <div class="form-group"><label>Agreed Fee ₨</label><input type="number" id="a-fee"></div>
+    <div class="form-group"><label>Planned Man-Days</label><input type="number" id="a-md" placeholder="est. total"></div>
+    <div class="form-group"><label>Planned Start</label><input type="date" id="a-start"></div>
+    <div class="form-group"><label>Planned End</label><input type="date" id="a-end"></div>
+    <div class="form-group full"><label>Description</label><input type="text" id="a-desc"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-asgn')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveAssignment()">Create</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-client"><div class="modal">
+  <div class="modal-title">Add Client<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-client')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Code</label><input type="text" id="cl-code" placeholder="GPR-C004"></div>
+    <div class="form-group"><label>Name</label><input type="text" id="cl-name"></div>
+    <div class="form-group"><label>Industry</label><select id="cl-ind"><option>Hotel / Hospitality</option><option>NGO / INGO</option><option>Healthcare</option><option>Banking / Finance</option><option>Insurance</option><option>Cooperative</option><option>Manufacturing</option><option>Trading</option><option>IT / Technology</option><option>Other</option></select></div>
+    <div class="form-group"><label>Partner</label><select id="cl-partner"></select></div>
+    <div class="form-group"><label>Primary Contact</label><input type="text" id="cl-contact"></div>
+    <div class="form-group"><label>Primary Phone</label><input type="text" id="cl-phone"></div>
+    <div class="form-group"><label>Billing Contact</label><input type="text" id="cl-bcontact"></div>
+    <div class="form-group"><label>Billing Phone</label><input type="text" id="cl-bphone"></div>
+    <div class="form-group"><label>Credit Days</label><input type="number" id="cl-credit" value="30"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-client')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveClient()">Save</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-staff"><div class="modal">
+  <div class="modal-title">Add Staff<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-staff')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Code</label><input type="text" id="st-code" placeholder="GPR-S006"></div>
+    <div class="form-group"><label>Full Name</label><input type="text" id="st-name"></div>
+    <div class="form-group"><label>Designation</label><select id="st-desig"><option>Senior Associate</option><option>Associate</option><option>Article Staff</option><option>Manager</option><option>Consultant</option></select></div>
+    <div class="form-group"><label>Partner Team</label><select id="st-team"></select></div>
+    <div class="form-group"><label>Monthly Salary ₨ (admin)</label><input type="number" id="st-salary"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-staff')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveStaff()">Save</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-complete"><div class="modal">
+  <div class="modal-title">Mark Completed — Cascade<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-complete')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div id="mc-info" style="font-family:var(--mono);font-size:12px;color:var(--t2);margin-bottom:14px"></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Actual Completion Date</label><input type="date" id="mc-date"></div>
+    <div class="form-group"><label>Deliverables handed over?</label><select id="mc-handover"><option>Yes — handed to client</option><option>No — pending</option></select></div>
+  </div>
+  <div style="margin-top:13px;background:var(--green-dim);border:1px solid rgba(52,211,153,.25);border-radius:var(--r);padding:11px;font-family:var(--mono);font-size:11px;color:var(--green);line-height:1.7">
+    Automatic cascade: ① 7-day WP countdown starts for the Team Leader ② "Raise Invoice" task appears in Action Center ③ open deployment blocks on this job are queued for closure
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-complete')">Cancel</button>
+    <button class="btn btn-green" onclick="confirmComplete()">Confirm Completion</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-invoice"><div class="modal">
+  <div class="modal-title">Raise Invoice<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-invoice')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div id="inv-info" style="font-family:var(--mono);font-size:12px;color:var(--t2);margin-bottom:14px"></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Invoice No</label><input type="text" id="inv-no"></div>
+    <div class="form-group"><label>Invoice Date</label><input type="date" id="inv-date"></div>
+    <div class="form-group full"><label>Invoice Amount ₨ (incl. VAT if applicable)</label><input type="number" id="inv-amt"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-invoice')">Cancel</button>
+    <button class="btn btn-gold" onclick="confirmInvoice()">Raise Invoice</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-payment"><div class="modal">
+  <div class="modal-title">Record Payment<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-payment')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div id="pay-info" style="font-family:var(--mono);font-size:12px;color:var(--t2);margin-bottom:14px"></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Amount Received ₨</label><input type="number" id="pay-amt"></div>
+    <div class="form-group"><label>Payment Date</label><input type="date" id="pay-date"></div>
+    <div class="form-group full"><label>TDS Deducted by Client ₨ (if any)</label><input type="number" id="pay-tds" value="0"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-payment')">Cancel</button>
+    <button class="btn btn-green" onclick="confirmPayment()">Record</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-wpr"><div class="modal">
+  <div class="modal-title">Working Paper Received<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-wpr')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div id="wpr-info" style="font-family:var(--mono);font-size:12px;color:var(--t2);margin-bottom:14px"></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Received Date</label><input type="date" id="wpr-date"></div>
+    <div class="form-group"><label>Mode</label><select id="wpr-mode"><option>Email</option><option>Physical File</option><option>Both</option><option>Digital Link</option></select></div>
+    <div class="form-group full"><label>File Location / Reference</label><input type="text" id="wpr-ref" placeholder="e.g. Cabinet 3 / Drive link"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-wpr')">Cancel</button>
+    <button class="btn btn-green" onclick="confirmWPR()">Mark Received</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="modal-comp"><div class="modal">
+  <div class="modal-title">Add Compliance Deadline<button class="modal-close" aria-label="Close dialog" onclick="closeModal('modal-comp')"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="form-grid">
+    <div class="form-group"><label>Client</label><select id="cp-client"></select></div>
+    <div class="form-group"><label>Obligation</label><select id="cp-type">
+      <option>VAT Return</option><option>TDS Return (eTDS)</option><option>Income Tax Return (D-03)</option>
+      <option>Advance Tax Installment</option><option>OCR Annual Return</option><option>Audit Completion</option>
+      <option>Tax Clearance Certificate</option><option>Social Security (SSF)</option><option>Renewal / License</option><option>Other</option></select></div>
+    <div class="form-group"><label>Frequency</label><select id="cp-freq"><option value="monthly">Monthly</option><option value="annual">Annual</option><option value="once">One-time</option></select></div>
+    <div class="form-group"><label>Due Date</label><input type="date" id="cp-due"></div>
+    <div class="form-group"><label>Partner Responsible</label><select id="cp-partner"></select></div>
+    <div class="form-group"><label>Note</label><input type="text" id="cp-note" placeholder="optional"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('modal-comp')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveComp()">Save Deadline</button>
+  </div>
+</div></div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+<script>
+// ════════ AUTH ════════
+const PINS={admin:'GPR@2082',viewer:'GPR2082'};
+let ROLE=sessionStorage.getItem('gpr_role')||null;
+let selectedRole='admin';
+function selRole(r){selectedRole=r;
+  document.getElementById('role-admin').classList.toggle('sel',r==='admin');
+  document.getElementById('role-viewer').classList.toggle('sel',r==='viewer');}
+function doLogin(){
+  const pin=document.getElementById('login-pin').value;
+  if(pin===PINS[selectedRole]){ROLE=selectedRole;sessionStorage.setItem('gpr_role',ROLE);enterApp();}
+  else document.getElementById('login-err').textContent='Incorrect PIN';
+}
+function enterApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('authed');
+  document.body.classList.toggle('viewer',ROLE==='viewer');
+  const rb=document.getElementById('sb-role');
+  rb.className='sb-role '+(ROLE==='admin'?'admin':'viewer');
+  rb.innerHTML=(ROLE==='admin'?'ADMIN':'PARTNER / MANAGER — VIEW')+' <span style="cursor:pointer" onclick="logout()">⎋ exit</span>';
+  navigate('today');
+}
+function logout(){sessionStorage.removeItem('gpr_role');location.reload();}
+
+// ════════ DATA + PERSIST ════════
+const LS_KEY='gpr_phase1_v1';
+const PARTNERS=['CA. Shiva Chandra Shrestha','CA. Ashesh Rajbahak','CA. Pradeep Lama','CA. Moonlight Shrestha'];
+function defaultDB(){
+  const db={
+    meta:{lastExport:null},
+    salaries:{'GPR-S001':65000,'GPR-S002':55000,'GPR-S003':35000,'GPR-S004':18000,'GPR-S005':38000},
+    clients:[
+      {code:'GPR-C001',name:"Hotel Dwarika's",industry:'Hotel / Hospitality',partner:'CA. Ashesh Rajbahak',contact:'Mr. Roshan Priyabdar',phone:'9851XXXXXX',bcontact:'Finance Dept',bphone:'9801XXXXXX',credit:30,status:'Active'},
+      {code:'GPR-C002',name:'Nepal Netra Jyoti Sangh',industry:'NGO / INGO',partner:'CA. Moonlight Shrestha',contact:'Mr. Ram Bahadur KC',phone:'9841XXXXXX',bcontact:'Accounts Dept',bphone:'9823XXXXXX',credit:15,status:'Active'},
+      {code:'GPR-C003',name:'Advance Polyclinic',industry:'Healthcare',partner:'CA. Shiva Chandra Shrestha',contact:'Dr. Priya Gurung',phone:'9852XXXXXX',bcontact:'Admin',bphone:'9801XXXXXX',credit:30,status:'Active'},
+    ],
+    staff:[
+      {code:'GPR-S001',name:'Anish Adhikari',desig:'Senior Associate',team:'CA. Ashesh Rajbahak',status:'Active'},
+      {code:'GPR-S002',name:'Ramesh Karmacharya',desig:'Senior Associate',team:'CA. Moonlight Shrestha',status:'Active'},
+      {code:'GPR-S003',name:'Sita Thapa',desig:'Associate',team:'CA. Ashesh Rajbahak',status:'Active'},
+      {code:'GPR-S004',name:'Bikash Shrestha',desig:'Article Staff',team:'CA. Pradeep Lama',status:'Active'},
+      {code:'GPR-S005',name:'Puja Maharjan',desig:'Associate',team:'CA. Moonlight Shrestha',status:'Active'},
+    ],
+    assignments:[
+      {id:'GPR-82-001',clientCode:'GPR-C001',service:'Statutory Audit',desc:'Annual Statutory Audit FY 2081/82',partner:'CA. Ashesh Rajbahak',leader:'Anish Adhikari',fee:450000,plannedMD:40,plannedStart:'2025-10-01',plannedEnd:'2025-11-30',status:'In Progress',recur:'annual'},
+      {id:'GPR-82-002',clientCode:'GPR-C002',service:'INGO/NGO Audit',desc:'Annual Audit NNJS',partner:'CA. Moonlight Shrestha',leader:'Ramesh Karmacharya',fee:180000,plannedMD:15,plannedStart:'2025-11-01',plannedEnd:'2025-11-30',status:'Completed',recur:'annual'},
+      {id:'GPR-82-003',clientCode:'GPR-C001',service:'Internal Audit',desc:'Quarterly Internal Audit Q3',partner:'CA. Ashesh Rajbahak',leader:'Puja Maharjan',fee:120000,plannedMD:12,plannedStart:'2025-12-01',plannedEnd:'2026-01-15',status:'In Progress',recur:'none'},
+    ],
+    compliance:[],
+    deployments:[],
+    log:[
+      {id:'LOG-001',date:'2025-10-06',staffCode:'GPR-S001',asgnId:'GPR-82-001',loc:'Client Site',days:1,remarks:''},
+      {id:'LOG-002',date:'2025-10-06',staffCode:'GPR-S003',asgnId:'GPR-82-001',loc:'Client Site',days:1,remarks:''},
+    ],
+    calendar:[]
+  };
+  const start=new Date('2025-07-17');
+  for(let i=0;i<365;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    db.calendar.push({date:d.toISOString().split('T')[0],status:d.getDay()===6?'Saturday':'Working Day'});
+  }
+  const t=new Date();
+  const isoF=x=>x.toISOString().split('T')[0];
+  const sh=(n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return isoF(d)};
+  db.compliance=[
+    {id:'CMP-001',clientCode:'GPR-C001',type:'VAT Return',freq:'monthly',due:sh(5),partner:'CA. Ashesh Rajbahak',status:'Pending',note:''},
+    {id:'CMP-002',clientCode:'GPR-C003',type:'TDS Return (eTDS)',freq:'monthly',due:sh(-2),partner:'CA. Shiva Chandra Shrestha',status:'Pending',note:''},
+    {id:'CMP-003',clientCode:'GPR-C002',type:'OCR Annual Return',freq:'annual',due:sh(20),partner:'CA. Moonlight Shrestha',status:'Pending',note:''},
+  ];
+  db.deployments=[
+    {id:'DEP-001',staffCode:'GPR-S001',asgnId:'GPR-82-001',from:sh(-4),to:sh(5),role:'Team Leader',borrowedFrom:null,released:null,extDays:0},
+    {id:'DEP-002',staffCode:'GPR-S003',asgnId:'GPR-82-001',from:sh(-4),to:sh(3),role:'Team Member',borrowedFrom:null,released:null,extDays:0},
+    {id:'DEP-003',staffCode:'GPR-S004',asgnId:'GPR-82-001',from:sh(-2),to:sh(8),role:'Team Member',borrowedFrom:null,released:null,extDays:0},
+    {id:'DEP-004',staffCode:'GPR-S002',asgnId:'GPR-82-002',from:sh(-10),to:sh(-1),role:'Team Leader',borrowedFrom:null,released:null,extDays:0},
+    {id:'DEP-005',staffCode:'GPR-S005',asgnId:'GPR-82-003',from:sh(-1),to:sh(6),role:'Team Leader',borrowedFrom:null,released:null,extDays:0},
+  ];
+  return db;
+}
+let DB;
+try{const s=localStorage.getItem(LS_KEY);DB=s?JSON.parse(s):defaultDB();}catch(e){DB=defaultDB();}
+if(!DB.meta)DB.meta={lastExport:null};
+migrate();persist();
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){}
+  if(typeof fsSaveDebounced==='function')fsSaveDebounced();}
+function migrate(){
+  DB.assignments.forEach(a=>{
+    if(a.actualEnd===undefined)a.actualEnd='';
+    if(a.actualStart===undefined)a.actualStart='';
+    if(a.wp===undefined)a.wp=null;
+    if(a.invoiceNo===undefined){a.invoiceNo='';a.invoiceDate='';a.invoiceAmt=0;a.received=0;a.tds=0;a.payDate='';}
+    if(a.tds===undefined)a.tds=0;
+    if(a.followups===undefined)a.followups=[];
+    if(a.handover===undefined)a.handover=false;
+    if(a.recur===undefined)a.recur='none';
+  });
+  if(!DB.compliance)DB.compliance=[];
+  if(!DB.meta)DB.meta={lastExport:null};
+}
+
+// ════════ HELPERS ════════
+const NP_MONTHS=[['2025-07-17','Shrawan 2082'],['2025-08-17','Bhadra 2082'],['2025-09-17','Ashwin 2082'],['2025-10-18','Kartik 2082'],['2025-11-17','Mangsir 2082'],['2025-12-16','Poush 2082'],['2026-01-15','Magh 2082'],['2026-02-14','Falgun 2082'],['2026-03-16','Chaitra 2082'],['2026-04-14','Baisakh 2083'],['2026-05-15','Jestha 2083'],['2026-06-15','Ashadh 2083'],['2026-07-17',null]];
+function getNpMonth(d){for(let i=0;i<NP_MONTHS.length-1;i++){if(d>=new Date(NP_MONTHS[i][0])&&d<new Date(NP_MONTHS[i+1][0]))return NP_MONTHS[i][1];}return'—';}
+function todayStr(){return new Date().toISOString().split('T')[0]}
+function iso(d){return d.toISOString().split('T')[0]}
+function addDays(s,n){const d=new Date(s);d.setDate(d.getDate()+n);return iso(d)}
+function fmtDate(s){if(!s)return'—';return new Date(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}
+function fmtDateY(s){if(!s)return'—';return new Date(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'})}
+function fmtNPR(n){return'₨'+Math.round(n).toLocaleString('en-IN')}
+function getWorkingDays(y,m){return DB.calendar.filter(d=>{const dt=new Date(d.date);return dt.getFullYear()===y&&(dt.getMonth()+1)===m&&d.status==='Working Day'}).length}
+function getDailyRate(sc,ds){const d=new Date(ds);const sal=DB.salaries[sc]||0;const w=getWorkingDays(d.getFullYear(),d.getMonth()+1);return w>0?sal/w:0}
+function getRowCost(e){return parseFloat(e.days)*getDailyRate(e.staffCode,e.date)}
+function getAsgnCost(id){return DB.log.filter(l=>l.asgnId===id).reduce((s,l)=>s+getRowCost(l),0)}
+function getAsgnDays(id){return DB.log.filter(l=>l.asgnId===id).reduce((s,l)=>s+parseFloat(l.days),0)}
+function getClientName(code){const c=DB.clients.find(c=>c.code===code);return c?c.name:code}
+function getStaffName(code){const s=DB.staff.find(s=>s.code===code);return s?s.name:code}
+function clientShort(code){const n=getClientName(code);return n.length>14?n.substring(0,13)+'…':n}
+function calStatus(ds){const c=DB.calendar.find(x=>x.date===ds);return c?c.status:'Working Day'}
+function overlaps(a1,a2,b1,b2){return a1<=b2&&b1<=a2}
+function effectiveTo(dep){return dep.released||dep.to}
+function depActiveOn(dep,ds){return dep.from<=ds&&ds<=effectiveTo(dep)}
+function asgnColorIdx(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%6;return h}
+function daysBetween(a,b){return Math.floor((new Date(b)-new Date(a))/864e5)}
+
+// Borrow-aware resolution: which deployment "wins" for a staff on a date.
+// A borrow block (borrowedFrom set) overrides the original; otherwise latest start wins.
+function activeDepsFor(sc,ds){return DB.deployments.filter(d=>d.staffCode===sc&&depActiveOn(d,ds))}
+function activeDepFor(sc,ds){
+  const c=activeDepsFor(sc,ds);
+  if(!c.length)return null;
+  c.sort((a,b)=>{
+    const ab=a.borrowedFrom?1:0,bb=b.borrowedFrom?1:0;
+    if(ab!==bb)return bb-ab;
+    return b.from.localeCompare(a.from);
+  });
+  return c[0];
+}
+function extBadge(dep){return dep.extDays>0?` <span class="badge badge-red" title="Extended ${dep.extDays} day(s) beyond original plan">EXT +${dep.extDays}d</span>`:''}
+
+// ════════ TODAY VIEW ════════
+function renderToday(){
+  const t=todayStr();
+  const resolved={};
+  DB.staff.filter(s=>s.status==='Active').forEach(s=>resolved[s.code]=activeDepFor(s.code,t));
+  const deployedPairs=Object.entries(resolved).filter(([k,v])=>v);
+  const free=DB.staff.filter(s=>s.status==='Active'&&!resolved[s.code]);
+  const isWorking=calStatus(t)==='Working Day';
+  const expiring=DB.deployments.filter(d=>!d.released&&effectiveTo(d)<=addDays(t,1));
+
+  document.getElementById('today-kpis').innerHTML=`
+    <div class="kpi-card blue"><div class="kpi-label">Deployed Today</div><div class="kpi-val blue">${deployedPairs.length}</div><div class="kpi-sub">${isWorking?'working day':'⚠ '+calStatus(t)}</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Free / In Office</div><div class="kpi-val green">${free.length}</div><div class="kpi-sub">available now</div></div>
+    <div class="kpi-card gold"><div class="kpi-label">Blocks Need Closure</div><div class="kpi-val gold">${expiring.length}</div><div class="kpi-sub">expiring / expired</div></div>
+    <div class="kpi-card orange"><div class="kpi-label">Active Engagements</div><div class="kpi-val orange">${DB.assignments.filter(a=>a.status==='In Progress').length}</div><div class="kpi-sub">in progress</div></div>`;
+
+  // group: client → assignment → deployments (borrow-resolved)
+  const byClient={};
+  deployedPairs.forEach(([sc,dep])=>{
+    const a=DB.assignments.find(x=>x.id===dep.asgnId)||{clientCode:'?'};
+    const ck=a.clientCode;
+    byClient[ck]=byClient[ck]||{};
+    (byClient[ck][dep.asgnId]=byClient[ck][dep.asgnId]||[]).push(dep);
+  });
+
+  // sort clients per selector
+  const mode=document.getElementById('today-sort')?.value||'fee';
+  const clientMeta=Object.keys(byClient).map(ck=>{
+    const asgnIds=Object.keys(byClient[ck]);
+    const asgns=asgnIds.map(id=>DB.assignments.find(a=>a.id===id)||{});
+    return{ck,
+      fee:asgns.reduce((s,a)=>s+(a.fee||0),0),
+      deadline:asgns.reduce((m,a)=>!m||(a.plannedEnd&&a.plannedEnd<m)?a.plannedEnd:m,null),
+      partner:asgns[0]?.partner||'',
+      head:asgnIds.reduce((s,id)=>s+byClient[ck][id].length,0)};
+  });
+  clientMeta.sort((x,y)=>{
+    if(mode==='fee')return y.fee-x.fee;
+    if(mode==='deadline')return (x.deadline||'9999').localeCompare(y.deadline||'9999');
+    if(mode==='partner')return x.partner.localeCompare(y.partner);
+    return y.head-x.head;
+  });
+
+  let html='';
+  clientMeta.forEach(cm=>{
+    const ck=cm.ck;
+    html+=`<div class="tbl-wrap" style="border-left:3px solid var(--blue)">
+      <table><thead><tr><th colspan="5" style="color:var(--text);font-size:11px;text-transform:none;letter-spacing:.02em">
+      ${getClientName(ck)} <span style="color:var(--t3)">· ${cm.head} staff on site · fees at stake ${fmtNPR(cm.fee)} · ${cm.partner}</span>
+      </th></tr></thead><tbody>`;
+    Object.keys(byClient[ck]).forEach(aid=>{
+      const a=DB.assignments.find(x=>x.id===aid)||{};
+      const dleft=a.plannedEnd?daysBetween(t,a.plannedEnd):null;
+      const dchip=dleft===null?'':dleft<0
+        ?`<span class="badge badge-red">${Math.abs(dleft)}d OVER plan</span>`
+        :`<span class="badge ${dleft<=3?'badge-gold':'badge-gray'}">${dleft}d to plan end</span>`;
+      // staff of this assignment borrowed OUT today
+      const borrowedOut=DB.deployments.filter(d=>d.asgnId===aid&&depActiveOn(d,t))
+        .filter(d=>{const r=resolved[d.staffCode];return r&&r.id!==d.id&&r.borrowedFrom;});
+      html+=`<tr style="background:var(--card2)"><td colspan="5" style="font-size:11px;color:var(--primary)">
+        ${aid} · ${a.service||''} · Leader ${a.leader||'—'} · Fee ${fmtNPR(a.fee||0)} ${dchip}
+        ${borrowedOut.map(d=>{const r=resolved[d.staffCode];const ra=DB.assignments.find(x=>x.id===r.asgnId)||{};
+          return` <span class="badge badge-gold" title="Temporarily transferred">↗ ${getStaffName(d.staffCode)} borrowed out to ${getClientName(ra.clientCode)} until ${fmtDateY(effectiveTo(r))}</span>`}).join('')}
+      </td></tr>`;
+      byClient[ck][aid].forEach(dep=>{
+        const borrowNote=dep.borrowedFrom?(()=>{const oa=DB.assignments.find(x=>x.id===dep.borrowedFrom)||{};
+          return` <span class="badge badge-gold" title="Temporarily transferred here">BORROWED from ${getClientName(oa.clientCode)}</span>`})():'';
+        html+=`<tr>
+          <td style="width:220px;padding-left:26px"><strong>${getStaffName(dep.staffCode)}</strong>${borrowNote}${extBadge(dep)}</td>
+          <td>${dep.role}</td>
+          <td>until ${fmtDateY(effectiveTo(dep))}</td>
+          <td style="color:var(--t3);font-size:10px">${fmtDate(dep.from)} → ${fmtDate(dep.to)}</td>
+          <td class="admin-only"><button class="btn btn-sm btn-ghost" onclick="releaseDep('${dep.id}')">Release Today</button></td>
+        </tr>`;
+      });
+    });
+    html+=`</tbody></table></div>`;
+  });
+  if(!clientMeta.length)html=`<div class="tbl-empty" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:14px">Nobody deployed today</div>`;
+  document.getElementById('today-deployed').innerHTML=html;
+
+  document.getElementById('today-free').innerHTML=free.length?free.map(s=>{
+    const past=DB.deployments.filter(d=>d.staffCode===s.code&&effectiveTo(d)<t).sort((a,b)=>effectiveTo(b).localeCompare(effectiveTo(a)));
+    const last=past[0];
+    const next=DB.deployments.filter(d=>d.staffCode===s.code&&d.from>t).sort((a,b)=>a.from.localeCompare(b.from))[0];
+    return`<tr><td><strong>${s.name}</strong>${next?` <span class="badge badge-purple" title="Future plan exists">NEXT: ${next.asgnId} from ${fmtDate(next.from)}</span>`:''}</td>
+    <td><span class="badge badge-blue">${s.desig}</span></td>
+    <td style="font-size:11px">${s.team}</td>
+    <td>${last?fmtDateY(effectiveTo(last))+' ('+last.asgnId+')':'no history'}</td>
+    <td class="admin-only"><button class="btn btn-sm btn-blue" onclick="openDeployModal('${s.code}')">Deploy →</button></td></tr>`;
+  }).join(''):`<tr><td colspan="5" class="tbl-empty">Everyone is deployed</td></tr>`;
+
+  let exHtml='';
+  if(expiring.length){
+    exHtml=`<div class="tbl-wrap"><table><thead><tr><th>Staff</th><th>Assignment</th><th>Client</th><th>Block Ends</th><th>State</th><th>Extended So Far</th><th class="admin-only">Closure Action</th></tr></thead><tbody>`;
+    expiring.forEach(d=>{
+      const a=DB.assignments.find(x=>x.id===d.asgnId)||{};
+      const expired=effectiveTo(d)<t;
+      const overDays=expired?daysBetween(effectiveTo(d),t):0;
+      exHtml+=`<tr><td><strong>${getStaffName(d.staffCode)}</strong></td>
+      <td style="color:var(--primary)">${d.asgnId}</td><td>${getClientName(a.clientCode)}</td>
+      <td>${fmtDateY(d.to)}</td>
+      <td>${expired?`<span class="badge badge-red">EXPIRED ${overDays}d ago</span>`:'<span class="badge badge-gold">Expires Tomorrow</span>'}</td>
+      <td>${d.extDays>0?`<span class="badge badge-red">+${d.extDays}d total</span>`:'<span style="color:var(--t3)">—</span>'}</td>
+      <td class="admin-only">
+        <button class="btn btn-sm btn-green" onclick="confirmReturn('${d.id}')">✓ Returned</button>
+        <button class="btn btn-sm btn-gold" onclick="extendDep('${d.id}')">Extend…</button>
+      </td></tr>`;
+    });
+    exHtml+=`</tbody></table></div>`;
+  } else exHtml=`<div style="color:var(--green);font-family:var(--mono);font-size:12px;padding:8px 0">✓ No deployment blocks pending closure — records are clean</div>`;
+  document.getElementById('today-expiring').innerHTML=exHtml;
+
+  const nc=document.getElementById('nc-today');
+  nc.textContent=expiring.length;nc.classList.toggle('zero',!expiring.length);
+}
+function releaseDep(id){
+  const d=DB.deployments.find(x=>x.id===id);if(!d)return;
+  d.released=todayStr();persist();refreshAll();
+  showToast(`✓ ${getStaffName(d.staffCode)} released from ${d.asgnId} — now available`,'success');
+}
+function confirmReturn(id){
+  const d=DB.deployments.find(x=>x.id===id);if(!d)return;
+  d.released=d.released||effectiveTo(d);persist();refreshAll();
+  showToast(`✓ ${getStaffName(d.staffCode)} marked returned — block closed`,'success');
+}
+function extendDep(id){
+  const d=DB.deployments.find(x=>x.id===id);if(!d)return;
+  const inp=prompt(`Extend ${getStaffName(d.staffCode)} on ${d.asgnId} by how many days?\n(Current end: ${fmtDateY(d.to)})`,'');
+  const n=parseInt(inp);
+  if(!inp||isNaN(n)||n<1){if(inp!==null)alert('Enter a valid number of days');return;}
+  d.to=addDays(d.to,n);d.released=null;
+  d.extDays=(d.extDays||0)+n;
+  (d.extLog=d.extLog||[]).push({on:todayStr(),days:n});
+  persist();refreshAll();
+  showToast(`Block extended +${n}d → now ends ${fmtDateY(d.to)} · total extension ${d.extDays}d (visible to partners)`,'warn');
+}
+
+// ════════ DEPLOYMENT BOARD ════════
+let boardStart=addDays(todayStr(),-2);
+function boardShift(n){
+  boardStart=n===0?addDays(todayStr(),-2):addDays(boardStart,n);
+  renderBoard();
+}
+function renderBoard(){
+  const days=[];for(let i=0;i<14;i++)days.push(addDays(boardStart,i));
+  const t=todayStr();
+  const board=document.getElementById('board');
+  board.style.gridTemplateColumns=`170px repeat(14,minmax(52px,1fr))`;
+  let html=`<div class="board-cell board-staff board-hdr" style="z-index:6">STAFF</div>`;
+  days.forEach(d=>{
+    const dt=new Date(d);const st=calStatus(d);
+    const cls=d===t?'today':(st!=='Working Day'?'closed':'');
+    html+=`<div class="board-cell board-hdr ${cls}"><span>${dt.toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase()}</span><span>${dt.getDate()}/${dt.getMonth()+1}</span></div>`;
+  });
+  DB.staff.filter(s=>s.status==='Active').forEach(s=>{
+    html+=`<div class="board-cell board-staff">${s.name}<span style="color:var(--t3);font-size:9px;margin-left:5px">${s.desig.split(' ').map(w=>w[0]).join('')}</span></div>`;
+    days.forEach(d=>{
+      const st=calStatus(d);
+      const dep=activeDepFor(s.code,d);
+      if(dep){
+        const ci=asgnColorIdx(dep.asgnId);
+        const a=DB.assignments.find(x=>x.id===dep.asgnId)||{};
+        const extTip=dep.extDays>0?` · EXTENDED +${dep.extDays}d`:'';
+        html+=`<div class="board-cell ${st!=='Working Day'?'cell-off':''}">
+          <div class="dep-block dep-c${ci} ${dep.borrowedFrom?'dep-borrowed':''}" title="${dep.asgnId} · ${getClientName(a.clientCode)} · ${dep.role}${dep.borrowedFrom?' · BORROWED from '+dep.borrowedFrom:''}${extTip}" onclick="depInfo('${dep.id}')">${clientShort(a.clientCode)}${dep.extDays>0?' ⚠':''}</div></div>`;
+      } else {
+        html+=`<div class="board-cell ${st!=='Working Day'?'cell-off':''}"><span class="cell-free">·</span></div>`;
+      }
+    });
+  });
+  board.innerHTML=html;
+  const seen={};let lg='';
+  DB.deployments.forEach(d=>{
+    if(!seen[d.asgnId]){seen[d.asgnId]=1;
+      const a=DB.assignments.find(x=>x.id===d.asgnId)||{};
+      lg+=`<span class="info-chip"><span class="dep-block dep-c${asgnColorIdx(d.asgnId)}" style="width:14px;height:14px;min-width:14px"></span>${d.asgnId} ${getClientName(a.clientCode)}</span>`;
+    }});
+  lg+=`<span class="info-chip" style="border-style:dashed">┄ borrowed</span><span class="info-chip">⚠ = extended block</span>`;
+  document.getElementById('board-legend').innerHTML=lg;
+}
+function depInfo(id){
+  const d=DB.deployments.find(x=>x.id===id);if(!d)return;
+  const a=DB.assignments.find(x=>x.id===d.asgnId)||{};
+  const ext=d.extDays>0?`\nExtended: +${d.extDays}d total`:'';
+  if(ROLE==='admin'&&confirm(`${getStaffName(d.staffCode)} on ${d.asgnId} (${getClientName(a.clientCode)})\n${fmtDateY(d.from)} → ${fmtDateY(d.to)} · ${d.role}${d.borrowedFrom?'\nBORROWED from '+d.borrowedFrom:''}${ext}\n\nRelease this staff from the block today?`)){
+    releaseDep(id);
+  }
+}
+
+// ════════ DAY SHEET (11 AM routine) ════════
+function renderDaySheet(){
+  const ds=document.getElementById('ds-date').value||todayStr();
+  document.getElementById('ds-date').value=ds;
+  const tbody=document.getElementById('tbl-daysheet');
+  const st=calStatus(ds);
+  document.getElementById('ds-status').textContent=st==='Working Day'?'Working day — confirm whereabouts after checking attendance file':'⚠ '+st+' — firm closed; log only if exceptional';
+  tbody.innerHTML=DB.staff.filter(s=>s.status==='Active').map(s=>{
+    const planned=activeDepFor(s.code,ds);
+    const already=DB.log.find(l=>l.date===ds&&l.staffCode===s.code);
+    const a=planned?DB.assignments.find(x=>x.id===planned.asgnId):null;
+    const asgnOpts=DB.assignments.filter(x=>x.status!=='Cancelled').map(x=>`<option value="${x.id}" ${planned&&planned.asgnId===x.id?'selected':''}>${x.id} — ${getClientName(x.clientCode)}</option>`).join('');
+    return`<tr data-staff="${s.code}">
+      <td><input type="checkbox" class="ds-inc" ${planned&&!already?'checked':''} ${already?'disabled':''} style="width:16px;height:16px"></td>
+      <td><strong>${s.name}</strong><br><span style="color:var(--t3);font-size:10px">${s.desig}</span></td>
+      <td>${planned?`<span style="color:var(--blue)">${getClientName(a?.clientCode)}</span>${planned.borrowedFrom?' <span class="badge badge-gold">B</span>':''}${extBadge(planned)}`:'<span style="color:var(--t3)">no plan — office</span>'}</td>
+      <td><select class="ds-asgn" style="min-width:200px" ${already?'disabled':''}>${asgnOpts}</select></td>
+      <td><select class="ds-loc" ${already?'disabled':''}>
+        <option ${planned?'selected':''}>Client Site</option>
+        <option ${!planned?'selected':''}>Firm Office</option>
+        <option>Remote / Home</option></select></td>
+      <td><select class="ds-days" ${already?'disabled':''}><option value="1">1</option><option value="0.5">0.5</option><option value="0.25">0.25</option></select></td>
+      <td>${already?'<span class="badge badge-green">LOGGED ✓</span>':planned?'<span class="badge badge-blue">planned</span>':'<span class="badge badge-gray">office</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+function saveDaySheet(){
+  const ds=document.getElementById('ds-date').value;
+  let n=0;
+  document.querySelectorAll('#tbl-daysheet tr').forEach(tr=>{
+    const inc=tr.querySelector('.ds-inc');
+    if(!inc||!inc.checked||inc.disabled)return;
+    const sc=tr.dataset.staff;
+    if(DB.log.some(l=>l.date===ds&&l.staffCode===sc))return;
+    DB.log.push({id:'LOG-'+String(DB.log.length+1).padStart(3,'0'),date:ds,staffCode:sc,
+      asgnId:tr.querySelector('.ds-asgn').value,loc:tr.querySelector('.ds-loc').value,
+      days:parseFloat(tr.querySelector('.ds-days').value)||1,remarks:'Day sheet'});
+    n++;
+  });
+  persist();refreshAll();renderDaySheet();
+  showToast(n?`✓ Day sheet saved — ${n} entries logged for ${fmtDateY(ds)}`:'Nothing selected to log','success');
+}
+
+// ════════ AVAILABILITY FINDER ════════
+function findAvailable(){
+  const from=document.getElementById('av-from').value,to=document.getElementById('av-to').value;
+  const desig=document.getElementById('av-desig').value;
+  if(!from||!to||from>to){document.getElementById('avail-results').innerHTML=`<div class="tbl-empty">Pick a valid date range</div>`;return;}
+  let html='';
+  const rows=DB.staff.filter(s=>s.status==='Active'&&(desig==='All'||s.desig===desig)).map(s=>{
+    const clashes=DB.deployments.filter(d=>d.staffCode===s.code&&overlaps(from,to,d.from,effectiveTo(d)));
+    return{s,clashes};
+  });
+  const free=rows.filter(r=>!r.clashes.length);
+  const busy=rows.filter(r=>r.clashes.length);
+  html+=`<div class="group-hdr" style="color:var(--green)">▌ Fully Free in This Window (${free.length})</div>`;
+  if(free.length){
+    free.forEach(r=>{
+      const next=DB.deployments.filter(d=>d.staffCode===r.s.code&&d.from>to).sort((a,b)=>a.from.localeCompare(b.from))[0];
+      html+=`<div class="avail-card"><div>
+        <strong>${r.s.name}</strong> <span class="badge badge-blue">${r.s.desig}</span>
+        ${next?`<span class="badge badge-purple">next booking ${next.asgnId} from ${fmtDate(next.from)}</span>`:''}
+        <div style="font-size:10px;color:var(--t3);font-family:var(--mono);margin-top:3px">${r.s.team}</div></div>
+        <button class="btn btn-sm btn-blue admin-only" onclick="openDeployModal('${r.s.code}','${from}','${to}')">Plan this window →</button></div>`;
+    });
+  } else html+=`<div class="tbl-empty" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2)">Nobody fully free in this window</div>`;
+  html+=`<div class="group-hdr" style="color:var(--gold)">▌ Committed in This Window (${busy.length})</div>`;
+  busy.forEach(r=>{
+    const det=r.clashes.map(c=>{
+      const a=DB.assignments.find(x=>x.id===c.asgnId)||{};
+      return `${c.asgnId} (${getClientName(a.clientCode)}) ${fmtDate(c.from)}–${fmtDate(effectiveTo(c))}${c.extDays>0?' EXT+'+c.extDays+'d':''}`;
+    }).join(' · ');
+    const freeFrom=addDays(r.clashes.reduce((m,c)=>effectiveTo(c)>m?effectiveTo(c):m,'0000'),1);
+    html+=`<div class="avail-card"><div>
+      <strong>${r.s.name}</strong> <span class="badge badge-gold">committed</span>
+      <span class="badge badge-green">free from ${fmtDateY(freeFrom)}</span>
+      <div style="font-size:10px;color:var(--t2);font-family:var(--mono);margin-top:3px">${det}</div></div>
+      <div style="display:flex;gap:6px" class="admin-only">
+        <button class="btn btn-sm btn-green" onclick="openDeployModal('${r.s.code}','${freeFrom}','${addDays(freeFrom,7)}')">Plan after current →</button>
+        <button class="btn btn-sm btn-gold" onclick="openDeployModal('${r.s.code}','${from}','${to}')">Borrow →</button>
+      </div></div>`;
+  });
+  document.getElementById('avail-results').innerHTML=html;
+}
+
+// ════════ DEPLOY MODAL + CONFLICT ENGINE ════════
+function openDeployModal(staffCode,from,to){
+  document.getElementById('d-staff').innerHTML=DB.staff.filter(s=>s.status==='Active').map(s=>`<option value="${s.code}" ${s.code===staffCode?'selected':''}>${s.name} — ${s.desig}</option>`).join('');
+  document.getElementById('d-asgn').innerHTML=DB.assignments.filter(a=>a.status!=='Completed'&&a.status!=='Cancelled').map(a=>`<option value="${a.id}">${a.id} — ${getClientName(a.clientCode)} (${a.service})</option>`).join('');
+  document.getElementById('d-from').value=from||todayStr();
+  document.getElementById('d-to').value=to||addDays(todayStr(),7);
+  openM('modal-deploy');
+  checkConflict();
+}
+let pendingConflict=null;
+function checkConflict(){
+  const sc=document.getElementById('d-staff').value;
+  const from=document.getElementById('d-from').value,to=document.getElementById('d-to').value;
+  const box=document.getElementById('d-conflict');
+  const borrowBtn=document.getElementById('d-borrow-btn');
+  const saveBtn=document.getElementById('d-save-btn');
+  pendingConflict=null;
+  if(!sc||!from||!to){box.className='conflict-box';return;}
+  const clashes=DB.deployments.filter(d=>d.staffCode===sc&&overlaps(from,to,d.from,effectiveTo(d)));
+  if(clashes.length){
+    pendingConflict=clashes[0];
+    const det=clashes.map(c=>{const a=DB.assignments.find(x=>x.id===c.asgnId)||{};
+      return`⚠ Already committed: <strong>${c.asgnId}</strong> (${getClientName(a.clientCode)}) ${fmtDateY(c.from)} → ${fmtDateY(effectiveTo(c))}`}).join('<br>');
+    const freeFrom=addDays(clashes.reduce((m,c)=>effectiveTo(c)>m?effectiveTo(c):m,'0000'),1);
+    box.className='conflict-box warn';
+    box.innerHTML=det+`<br><span style="color:var(--t2)">Normal deploy is blocked. Either plan from <strong>${fmtDateY(freeFrom)}</strong> (after current work), or use "Borrow" — a temporary transfer recorded against the original engagement so HR always knows where this person really is.</span>`;
+    saveBtn.style.display='none';borrowBtn.style.display='inline-flex';
+  } else {
+    // no overlap — show other future bookings as info
+    const others=DB.deployments.filter(d=>d.staffCode===sc&&!d.released&&effectiveTo(d)>=todayStr())
+      .sort((a,b)=>a.from.localeCompare(b.from));
+    let info='✓ No conflict — this window is clear for this staff';
+    if(others.length){
+      info+=`<br><span style="color:var(--t2)">ℹ Other bookings on record: `+others.map(o=>`${o.asgnId} ${fmtDate(o.from)}–${fmtDate(effectiveTo(o))}`).join(' · ')+`</span>`;
+    }
+    box.className='conflict-box ok';
+    box.innerHTML=info;
+    saveBtn.style.display='inline-flex';borrowBtn.style.display='none';
+  }
+}
+function saveDeploy(isBorrow){
+  const sc=document.getElementById('d-staff').value;
+  const asgnId=document.getElementById('d-asgn').value;
+  const from=document.getElementById('d-from').value,to=document.getElementById('d-to').value;
+  if(!sc||!asgnId||!from||!to||from>to){alert('Check all fields');return;}
+  if(!isBorrow){
+    const clashes=DB.deployments.filter(d=>d.staffCode===sc&&overlaps(from,to,d.from,effectiveTo(d)));
+    if(clashes.length){checkConflict();return;}
+  }
+  const id='DEP-'+String(DB.deployments.length+1).padStart(3,'0');
+  DB.deployments.push({id,staffCode:sc,asgnId,from,to,
+    role:document.getElementById('d-role').value,
+    borrowedFrom:isBorrow&&pendingConflict?pendingConflict.asgnId:null,released:null,extDays:0});
+  persist();closeModal('modal-deploy');refreshAll();
+  showToast(isBorrow?`⚠ ${getStaffName(sc)} temporarily transferred (borrowed) to ${asgnId} — original engagement flagged`:`✓ ${getStaffName(sc)} planned on ${asgnId} ${fmtDate(from)}–${fmtDate(to)}`,isBorrow?'warn':'success');
+}
+
+// ════════ DAILY LOG ════════
+function renderLog(){
+  const tbody=document.getElementById('tbl-log');
+  if(!DB.log.length){tbody.innerHTML=`<tr><td colspan="9" class="tbl-empty">No actuals logged</td></tr>`;return;}
+  tbody.innerHTML=[...DB.log].reverse().map(l=>{
+    const rate=getDailyRate(l.staffCode,l.date),cost=getRowCost(l);
+    const a=DB.assignments.find(a=>a.id===l.asgnId);
+    const planned=DB.deployments.some(d=>d.staffCode===l.staffCode&&d.asgnId===l.asgnId&&depActiveOn(d,l.date));
+    return`<tr>
+      <td>${fmtDateY(l.date)}</td>
+      <td><strong>${getStaffName(l.staffCode)}</strong></td>
+      <td style="color:var(--primary);font-size:11px">${l.asgnId}</td>
+      <td>${a?getClientName(a.clientCode):'—'}</td>
+      <td><span class="badge badge-blue">${l.loc}</span></td>
+      <td class="num" style="color:var(--blue)">${l.days}</td>
+      <td class="num" style="color:var(--t2)">${ROLE==='admin'?fmtNPR(rate):'•••'}</td>
+      <td class="num" style="color:var(--gold)"><strong>${ROLE==='admin'?fmtNPR(cost):'•••'}</strong></td>
+      <td>${planned?'<span class="badge badge-green">ON PLAN</span>':'<span class="badge badge-gold">UNPLANNED</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+function openLogModal(){
+  document.getElementById('l-staff').innerHTML=DB.staff.filter(s=>s.status==='Active').map(s=>`<option value="${s.code}">${s.name}</option>`).join('');
+  document.getElementById('l-asgn').innerHTML=DB.assignments.filter(a=>a.status!=='Cancelled').map(a=>`<option value="${a.id}">${a.id} — ${getClientName(a.clientCode)}</option>`).join('');
+  document.getElementById('l-date').value=todayStr();
+  openM('modal-log');updateLogPreview();
+}
+function updateLogPreview(){
+  const date=document.getElementById('l-date').value,sc=document.getElementById('l-staff').value;
+  const days=parseFloat(document.getElementById('l-days').value)||1;
+  if(!date||!sc)return;
+  const d=new Date(date),sal=DB.salaries[sc]||0,w=getWorkingDays(d.getFullYear(),d.getMonth()+1);
+  const rate=w>0?sal/w:0;
+  document.getElementById('l-preview').innerHTML=ROLE==='admin'
+    ?`₨${sal.toLocaleString('en-IN')}/mo ÷ ${w} working days = <span style="color:var(--gold)">${fmtNPR(rate)}/day</span> × ${days}d = <strong style="color:var(--green)">${fmtNPR(days*rate)}</strong>`
+    :`${days} day(s) — cost computed automatically`;
+}
+function saveLogEntry(){
+  const date=document.getElementById('l-date').value,sc=document.getElementById('l-staff').value;
+  const asgnId=document.getElementById('l-asgn').value;
+  if(!date||!sc||!asgnId){alert('Fill all fields');return;}
+  DB.log.push({id:'LOG-'+String(DB.log.length+1).padStart(3,'0'),date,staffCode:sc,asgnId,
+    loc:document.getElementById('l-loc').value,days:parseFloat(document.getElementById('l-days').value)||1,
+    remarks:document.getElementById('l-remarks').value});
+  persist();closeModal('modal-log');refreshAll();
+  showToast('✓ Actual day logged','success');
+}
+
+// ════════ ASSIGNMENTS ════════
+function statusBadge(s){const m={'Planning':'badge-gray','In Progress':'badge-blue','Completed':'badge-green','On Hold':'badge-gold','Cancelled':'badge-red'};return`<span class="badge ${m[s]||'badge-gray'}">${s}</span>`}
+function renderAssignments(){
+  const tbody=document.getElementById('tbl-assignments');
+  tbody.innerHTML=DB.assignments.map(a=>{
+    const md=getAsgnDays(a.id),cost=getAsgnCost(a.id);
+    const mdOver=a.plannedMD&&md>a.plannedMD;
+    return`<tr>
+      <td style="color:var(--primary);font-size:11px">${a.id}</td>
+      <td><strong>${getClientName(a.clientCode)}</strong></td>
+      <td>${a.service}</td><td style="font-size:11px">${a.partner}</td><td style="font-size:11px">${a.leader}</td>
+      <td style="font-size:11px">${fmtDate(a.plannedStart)} → ${fmtDate(a.plannedEnd)}</td>
+      <td class="num">${fmtNPR(a.fee)}</td>
+      <td class="num" style="color:var(--t2)">${a.plannedMD||'—'}</td>
+      <td class="num" style="color:${mdOver?'var(--red)':'var(--blue)'}">${md}${mdOver?' ⚠':''}</td>
+      <td class="num" style="color:var(--gold)">${ROLE==='admin'?fmtNPR(cost):'•••'}</td>
+      <td>${statusBadge(a.status)}</td>
+    </tr>`;
+  }).join('');
+}
+function openAsgnModal(){
+  document.getElementById('a-client').innerHTML=DB.clients.map(c=>`<option value="${c.code}">${c.name}</option>`).join('');
+  document.getElementById('a-partner').innerHTML=PARTNERS.map(p=>`<option>${p}</option>`).join('');
+  document.getElementById('a-leader').innerHTML=DB.staff.filter(s=>s.status==='Active').map(s=>`<option>${s.name}</option>`).join('');
+  openM('modal-asgn');
+}
+function saveAssignment(){
+  const clientCode=document.getElementById('a-client').value;
+  const fee=parseFloat(document.getElementById('a-fee').value)||0;
+  if(!clientCode){alert('Client required');return;}
+  const id='GPR-82-'+String(DB.assignments.length+1).padStart(3,'0');
+  DB.assignments.push({id,clientCode,service:document.getElementById('a-service').value,
+    desc:document.getElementById('a-desc').value,partner:document.getElementById('a-partner').value,
+    leader:document.getElementById('a-leader').value,fee,
+    plannedMD:parseFloat(document.getElementById('a-md').value)||null,
+    plannedStart:document.getElementById('a-start').value,plannedEnd:document.getElementById('a-end').value,
+    status:'Planning'});
+  persist();closeModal('modal-asgn');refreshAll();
+  showToast(`✓ ${id} created — deploy staff from the board`,'success');
+}
+
+// ════════ CALENDAR ════════
+let calMonthIdx=0,CAL_MONTHS=[],calInit=false;
+function calPrev(){if(calMonthIdx>0){calMonthIdx--;renderCalendar();}}
+function calNext(){if(calMonthIdx<CAL_MONTHS.length-1){calMonthIdx++;renderCalendar();}}
+function renderCalendar(){
+  CAL_MONTHS=[...new Set(DB.calendar.map(d=>d.date.substring(0,7)))];
+  if(!calInit){const cur=todayStr().substring(0,7);const i=CAL_MONTHS.indexOf(cur);if(i>=0)calMonthIdx=i;calInit=true;}
+  const month=CAL_MONTHS[calMonthIdx];
+  const days=DB.calendar.filter(d=>d.date.startsWith(month));
+  const firstDay=new Date(month+'-01');
+  document.getElementById('cal-month-name').textContent=firstDay.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  document.getElementById('cal-month-np').textContent=getNpMonth(firstDay);
+  const wd=days.filter(d=>d.status==='Working Day').length;
+  document.getElementById('cal-stats').innerHTML=`
+    <div class="cal-stat"><div class="cal-stat-val" style="color:var(--green)">${wd}</div><div class="cal-stat-label">Working</div></div>
+    <div class="cal-stat"><div class="cal-stat-val" style="color:var(--t3)">${days.filter(d=>d.status==='Saturday').length}</div><div class="cal-stat-label">Saturdays</div></div>
+    <div class="cal-stat"><div class="cal-stat-val" style="color:var(--gold)">${days.filter(d=>d.status==='Public Holiday'||d.status==='Firm Holiday').length}</div><div class="cal-stat-label">Holidays</div></div>`;
+  document.getElementById('cal-daynames').innerHTML=['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=>`<div class="cal-dayname">${d}</div>`).join('');
+  let html='';
+  for(let i=0;i<firstDay.getDay();i++)html+=`<div class="cal-day empty"></div>`;
+  days.forEach(d=>{
+    const sc={'Working Day':'working','Saturday':'saturday','Public Holiday':'holiday','Firm Holiday':'firm-holiday'}[d.status];
+    const lbl={'Working Day':'WD','Saturday':'SAT','Public Holiday':'PH','Firm Holiday':'FH'}[d.status];
+    html+=`<div class="cal-day ${sc}" ${ROLE==='admin'?`onclick="toggleCalDay('${d.date}')"`:''} title="${d.status}">
+      <span class="cal-day-num">${new Date(d.date).getDate()}</span><span class="cal-day-label">${lbl}</span></div>`;
+  });
+  document.getElementById('cal-grid').innerHTML=html;
+}
+function toggleCalDay(ds){
+  const e=DB.calendar.find(d=>d.date===ds);if(!e)return;
+  const cyc=['Working Day','Public Holiday','Firm Holiday','Saturday'];
+  e.status=cyc[(cyc.indexOf(e.status)+1)%cyc.length];
+  persist();renderCalendar();
+  showToast(`${fmtDateY(ds)} → ${e.status} · rates recalculated`,'success');
+}
+
+// ════════ MASTERS ════════
+function renderClients(){
+  document.getElementById('tbl-clients').innerHTML=DB.clients.map(c=>`<tr>
+    <td style="color:var(--primary)">${c.code}</td><td><strong>${c.name}</strong></td>
+    <td>${c.industry}</td><td style="font-size:11px">${c.partner}</td>
+    <td>${c.contact}<br><span style="color:var(--t3);font-size:10px">${c.phone}</span></td>
+    <td>${c.bcontact}<br><span style="color:var(--green);font-size:10px">${c.bphone}</span></td>
+    <td class="num">${c.credit||30}d</td>
+    <td><span class="badge badge-green">${c.status}</span></td></tr>`).join('');
+}
+function openClientModal(){
+  document.getElementById('cl-partner').innerHTML=PARTNERS.map(p=>`<option>${p}</option>`).join('');
+  openM('modal-client');
+}
+function saveClient(){
+  const code=document.getElementById('cl-code').value.trim(),name=document.getElementById('cl-name').value.trim();
+  if(!code||!name){alert('Code & name required');return;}
+  DB.clients.push({code,name,industry:document.getElementById('cl-ind').value,
+    partner:document.getElementById('cl-partner').value,contact:document.getElementById('cl-contact').value,
+    phone:document.getElementById('cl-phone').value,bcontact:document.getElementById('cl-bcontact').value,
+    bphone:document.getElementById('cl-bphone').value,credit:parseInt(document.getElementById('cl-credit').value)||30,status:'Active'});
+  persist();closeModal('modal-client');refreshAll();showToast('✓ Client added','success');
+}
+function renderStaff(){
+  const t=todayStr();
+  document.getElementById('tbl-staff').innerHTML=DB.staff.map(s=>{
+    const cur=activeDepFor(s.code,t);
+    const a=cur?DB.assignments.find(x=>x.id===cur.asgnId):null;
+    const next=DB.deployments.filter(d=>d.staffCode===s.code&&d.from>t).sort((x,y)=>x.from.localeCompare(y.from))[0];
+    const na=next?DB.assignments.find(x=>x.id===next.asgnId):null;
+    return`<tr>
+    <td style="color:var(--primary)">${s.code}</td><td><strong>${s.name}</strong></td>
+    <td><span class="badge badge-blue">${s.desig}</span></td>
+    <td style="font-size:11px">${s.team}</td>
+    <td>${cur?`<span style="color:var(--blue)">${getClientName(a?.clientCode)}</span>${cur.borrowedFrom?' <span class="badge badge-gold">B</span>':''}${extBadge(cur)}`:'<span style="color:var(--green)">In Office</span>'}</td>
+    <td>${cur?fmtDateY(effectiveTo(cur)):'—'}</td>
+    <td>${next?`<span style="color:var(--purple)">${getClientName(na?.clientCode)} from ${fmtDate(next.from)}</span>`:'<span style="color:var(--t3)">—</span>'}</td>
+    <td><span class="badge badge-green">${s.status}</span></td></tr>`;
+  }).join('');
+}
+function openStaffModal(){
+  document.getElementById('st-team').innerHTML=PARTNERS.map(p=>`<option>${p}</option>`).join('');
+  openM('modal-staff');
+}
+function saveStaff(){
+  const code=document.getElementById('st-code').value.trim(),name=document.getElementById('st-name').value.trim();
+  if(!code||!name){alert('Code & name required');return;}
+  DB.staff.push({code,name,desig:document.getElementById('st-desig').value,
+    team:document.getElementById('st-team').value,status:'Active'});
+  const sal=parseFloat(document.getElementById('st-salary').value);
+  if(sal)DB.salaries[code]=sal;
+  persist();closeModal('modal-staff');refreshAll();showToast('✓ Staff added','success');
+}
+let costVisible=false;
+function toggleCostView(){
+  const pw=prompt('Admin password:');
+  if(pw==='GPR@2082'){
+    costVisible=!costVisible;
+    document.getElementById('cost-panel').style.display=costVisible?'block':'none';
+    if(costVisible){
+      const m=new Date().getMonth()+1,y=new Date().getFullYear(),w=getWorkingDays(y,m);
+      document.getElementById('cost-table').innerHTML=`<table style="width:100%"><thead><tr><th>Code</th><th>Name</th><th>Monthly ₨</th><th>Rate (${w} wd this month)</th></tr></thead><tbody>`+
+        DB.staff.map(s=>{const sal=DB.salaries[s.code]||0;
+          return`<tr><td style="color:var(--primary)">${s.code}</td><td>${s.name}</td><td style="color:var(--gold)">${sal.toLocaleString('en-IN')}</td><td style="color:var(--green)">${fmtNPR(w>0?sal/w:0)}/day</td></tr>`}).join('')+`</tbody></table>`;
+    }
+  }else if(pw!==null)alert('Incorrect password.');
+}
+
+// ════════ EXPORT/IMPORT/RESET ════════
+function exportData(){
+  DB.meta=DB.meta||{};DB.meta.lastExport=new Date().toISOString();persist();
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`GPR_Phase1_${todayStr()}.json`;a.click();
+  renderBackup();
+  showToast('✓ Backup downloaded — move it to the firm OneDrive folder','success');
+}
+function importData(){
+  const f=document.getElementById('import-file').files[0];
+  if(!f){alert('Choose a file');return;}
+  const r=new FileReader();
+  r.onload=e=>{try{const data=JSON.parse(e.target.result);
+    if(!data.staff||!data.deployments)throw new Error('Invalid format');
+    DB=data;if(!DB.meta)DB.meta={};persist();refreshAll();showToast('✓ Imported','success');
+  }catch(err){alert('Import failed: '+err.message);}};
+  r.readAsText(f);
+}
+function resetData(){
+  if(confirm('Reset all data to sample defaults?')){DB=defaultDB();persist();refreshAll();showToast('Reset complete','warn');}
+}
+function renderBackup(){
+  const le=DB.meta?.lastExport;
+  const el=document.getElementById('last-export');
+  if(el)el.textContent=le?`Last manual export: ${new Date(le).toLocaleString('en-GB',{timeZone:'Asia/Kathmandu'})} NPT`:'Manual export: never — connect Google Drive above for auto-sync.';
+  const originEl=document.getElementById('setup-origin');
+  if(originEl)originEl.textContent=window.location.origin;
+  updateFsUI(!!gToken&&Date.now()<gTokenExpiry);
+}
+
+// ════════ NAV / TOAST / CLOCK ════════
+const VIEW_TITLES={cockpit:'Partner Cockpit',compliance:'Compliance Deadlines',actions:'Action Center',billing:'Billing & Receivables',today:'Today',daysheet:'Day Sheet — Bulk Daily Entry',board:'Deployment Board',avail:'Availability Finder',log:'Daily Actual Log',
+  assignments:'Assignment Register',calendar:'Firm Calendar',clients:'Client Master',staff:'Staff Master',backup:'Backup & Sync'};
+function navigate(viewId){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+viewId)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===viewId));
+  document.getElementById('topbar-title').textContent=VIEW_TITLES[viewId]||viewId;
+  const renders={cockpit:renderCockpit,compliance:renderCompliance,actions:renderActions,billing:renderBilling,today:renderToday,daysheet:renderDaySheet,board:renderBoard,avail:()=>{},log:renderLog,
+    assignments:renderAssignments,calendar:renderCalendar,clients:renderClients,staff:renderStaff,backup:renderBackup};
+  renders[viewId]?.();
+}
+document.querySelectorAll('.nav-item').forEach(i=>i.addEventListener('click',()=>navigate(i.dataset.view)));
+function refreshAll(){
+  const active=document.querySelector('.view.active')?.id?.replace('view-','');
+  renderToday();
+  if(typeof updateActionBadge==='function')updateActionBadge();
+  if(active&&active!=='today')navigate(active);
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function showToast(msg,type){
+  const el=document.createElement('div');el.className=`toast ${type||'success'}`;el.textContent=msg;
+  document.getElementById('toast-wrap').appendChild(el);setTimeout(()=>el.remove(),4200);
+}
+function updateClock(){
+  const d=new Date();
+  document.getElementById('sb-clock').textContent='NPT '+d.toLocaleTimeString('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('topbar-date').textContent=d.toLocaleDateString('en-GB',{timeZone:'Asia/Kathmandu',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+setInterval(updateClock,30000);updateClock();
+document.getElementById('av-from').value=todayStr();
+document.getElementById('av-to').value=addDays(todayStr(),7);
+document.getElementById('ds-date').value=todayStr();
+</script>
+<script>
+// ════════ GOOGLE DRIVE INTEGRATION ════════
+// IMPORTANT: Replace the value below with your Google Cloud OAuth 2.0 Client ID.
+// Application type must be "Web application". See Backup & Sync → First-time setup.
+	const GOOGLE_CLIENT_ID = '62126965844-5nfvcjliihp0o45k9i9sik9dp3kavjj8.apps.googleusercontent.com';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_FILE_NAME = 'gpr_data.json';
+
+let gToken = null, gTokenExpiry = 0, gFileId = null;
+let gDriveTimer = null, gTokenClient = null;
+
+function initGoogleDrive() {
+  const doInit = () => {
+    try {
+      gTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: handleGoogleToken
+      });
+    } catch(e) { console.warn('GIS init failed', e); return; }
+    const tok = sessionStorage.getItem('gpr_g_tok');
+    const exp = parseInt(sessionStorage.getItem('gpr_g_exp') || '0');
+    const fid = sessionStorage.getItem('gpr_g_fid');
+    if (tok && exp > Date.now() + 60000) {
+      gToken = tok; gTokenExpiry = exp; gFileId = fid || null;
+      updateFsUI(true);
+      driveLoad().then(loaded => {
+        if (loaded && loaded.staff) {
+          DB = loaded; migrate(); localStorage.setItem(LS_KEY, JSON.stringify(DB)); refreshAll();
+        }
+      });
+    }
+  };
+  if (typeof google !== 'undefined' && google.accounts) {
+    doInit();
+  } else {
+    let waited = 0;
+    const poll = setInterval(() => {
+      waited += 300;
+      if (typeof google !== 'undefined' && google.accounts) { clearInterval(poll); doInit(); }
+      else if (waited > 10000) clearInterval(poll);
+    }, 300);
+  }
+}
+
+function handleGoogleToken(resp) {
+  if (resp.error) { showToast('Google sign-in failed: ' + resp.error, 'err'); updateFsUI(false); return; }
+  gToken = resp.access_token;
+  gTokenExpiry = Date.now() + (resp.expires_in * 1000);
+  sessionStorage.setItem('gpr_g_tok', gToken);
+  sessionStorage.setItem('gpr_g_exp', String(gTokenExpiry));
+  updateFsUI(true);
+  initDriveFile();
+}
+
+async function connectDataFolder() {
+  if (!gTokenClient) { alert('Google Identity Services library not loaded.\nCheck your internet connection and refresh the page.'); return; }
+  if (GOOGLE_CLIENT_ID.startsWith('YOUR_CLIENT_ID_HERE')) {
+    alert('Google OAuth Client ID not configured yet.\n\nOpen this HTML file in a text editor, find the line:\n  const GOOGLE_CLIENT_ID = \'YOUR_CLIENT_ID_HERE…\';\n\nReplace it with your actual Client ID from Google Cloud Console.\n\nSee the "First-time setup" guide in this section for full instructions.');
+    return;
+  }
+  gTokenClient.requestAccessToken({ prompt: 'consent' });
+}
+
+async function initDriveFile() {
+  if (!gToken) return;
+  try {
+    const r = await fetch(
+      `https://www.googleapis.com/drive/v3/files?q=name%3D'${DRIVE_FILE_NAME}'+and+trashed%3Dfalse&fields=files(id,name,modifiedTime)`,
+      { headers: { Authorization: 'Bearer ' + gToken } }
+    );
+    const data = await r.json();
+    if (data.files && data.files.length > 0) {
+      gFileId = data.files[0].id;
+      sessionStorage.setItem('gpr_g_fid', gFileId);
+      const loaded = await driveLoad();
+      if (loaded && loaded.staff) {
+        const mod = new Date(data.files[0].modifiedTime).toLocaleString('en-GB', {timeZone:'Asia/Kathmandu'});
+        if (confirm(`Found ${DRIVE_FILE_NAME} in Google Drive\n(last saved: ${mod} NPT)\n\nOK = LOAD from Drive (recommended)\nCancel = OVERWRITE Drive with current browser data`)) {
+          DB = loaded; migrate(); localStorage.setItem(LS_KEY, JSON.stringify(DB)); refreshAll();
+          showToast('✓ Google Drive connected — database loaded from cloud', 'success');
+        } else {
+          await driveSave();
+          showToast('✓ Google Drive connected — local data saved to Drive', 'warn');
+        }
+      } else { await driveSave(); showToast('✓ Google Drive connected — file updated', 'success'); }
+    } else {
+      await driveSave();
+      showToast('✓ Google Drive connected — gpr_data.json created in your Drive', 'success');
+    }
+    updateFsUI(true); renderBackup();
+  } catch(e) { console.error('initDriveFile', e); showToast('Drive error: ' + e.message, 'err'); }
+}
+
+async function driveSave() {
+  if (!gToken || Date.now() >= gTokenExpiry) return;
+  if (ROLE !== 'admin') return;
+  const body = JSON.stringify(DB, null, 1);
+  try {
+    if (gFileId) {
+      await fetch(
+        `https://www.googleapis.com/upload/drive/v3/files/${gFileId}?uploadType=media`,
+        { method: 'PATCH', headers: { Authorization: 'Bearer ' + gToken, 'Content-Type': 'application/json' }, body }
+      );
+    } else {
+      const meta = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+      form.append('file', new Blob([body], { type: 'application/json' }));
+      const res = await fetch(
+        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+        { method: 'POST', headers: { Authorization: 'Bearer ' + gToken }, body: form }
+      );
+      const f = await res.json();
+      if (f.id) { gFileId = f.id; sessionStorage.setItem('gpr_g_fid', gFileId); }
+    }
+  } catch(e) { console.warn('driveSave error', e); }
+}
+
+function fsSaveDebounced() {
+  if (!gToken || ROLE !== 'admin') return;
+  clearTimeout(gDriveTimer);
+  gDriveTimer = setTimeout(driveSave, 1200);
+}
+
+async function driveLoad() {
+  if (!gToken || !gFileId) return null;
+  try {
+    const r = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${gFileId}?alt=media`,
+      { headers: { Authorization: 'Bearer ' + gToken } }
+    );
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e) { return null; }
+}
+
+async function reconnectFolder() {
+  if (gToken && Date.now() < gTokenExpiry - 60000) {
+    const loaded = await driveLoad();
+    if (loaded && loaded.staff) {
+      DB = loaded; migrate(); localStorage.setItem(LS_KEY, JSON.stringify(DB)); refreshAll();
+      showToast('✓ Drive synced — latest database loaded', 'success');
+    } else { showToast('Drive connected — no newer data found', 'success'); }
+  } else if (gTokenClient) {
+    gTokenClient.requestAccessToken({ prompt: '' });
+  } else { connectDataFolder(); }
+}
+
+function tryRestoreHandle() { initGoogleDrive(); }
+
+function updateFsUI(ok, needs) {
+  const b = document.getElementById('fs-status'), l = document.getElementById('fs-label');
+  if (b && l) {
+    if (ok) { l.textContent = 'Drive ✓'; b.style.color = 'var(--green)'; b.style.borderColor = 'var(--green)'; }
+    else if (needs) { l.textContent = 'Reconnect Drive'; b.style.color = 'var(--gold)'; b.style.borderColor = 'var(--gold)'; }
+    else { l.textContent = 'Connect Drive'; b.style.color = ''; b.style.borderColor = ''; }
+  }
+  const d = document.getElementById('fs-detail');
+  if (d) d.textContent = ok ? 'Connected — auto-saving to Google Drive' : 'Not connected to Google Drive';
+}
+
+// ════════ PHASE 2 — LIFECYCLE + ACTION CENTER ════════
+let activeAsgnId=null;
+function clientOf(a){return DB.clients.find(c=>c.code===a.clientCode)||{}}
+function outstandingOf(a){return Math.max(0,(a.invoiceAmt||0)-(a.received||0)-(a.tds||0))}
+function dueDateOf(a){const c=clientOf(a);return a.invoiceDate?addDays(a.invoiceDate,c.credit||30):null}
+function lastWorkingDays(n){
+  const out=[];let d=new Date();let guard=0;
+  while(out.length<n&&guard<60){
+    d.setDate(d.getDate()-1);guard++;
+    const ds=iso(d);
+    if(calStatus(ds)==='Working Day')out.push(ds);
+  }
+  return out;
+}
+
+function computeTasks(){
+  const tasks=[];const t=todayStr();
+  DB.assignments.forEach(a=>{
+    const c=clientOf(a);
+    // R1: start due
+    if(a.status==='Planning'&&a.plannedStart&&t>=a.plannedStart){
+      tasks.push({pri:2,type:'START',title:`Start assignment — ${getClientName(a.clientCode)}`,
+        detail:`${a.id} · planned start ${fmtDateY(a.plannedStart)} arrived · deploy team & begin logging`,
+        age:'now',ageN:0,actions:[{l:'Mark In Progress',c:'btn-blue',f:`startAsgn('${a.id}')`}]});
+    }
+    // R2: time overrun
+    if(a.status==='In Progress'&&a.plannedEnd&&t>a.plannedEnd){
+      const over=daysBetween(a.plannedEnd,t);
+      tasks.push({pri:over>7?1:2,type:'OVERRUN',title:`Time overrun — ${getClientName(a.clientCode)}`,
+        detail:`${a.id} · ${over}d past planned end ${fmtDateY(a.plannedEnd)} · cost so far ${ROLE==='admin'?fmtNPR(getAsgnCost(a.id)):'(admin view)'} · complete it or revise plan`,
+        age:over+'d over',ageN:over,actions:[{l:'Mark Completed',c:'btn-green',f:`openCompleteModal('${a.id}')`}]});
+    }
+    // R2b: man-day overrun
+    if(a.status==='In Progress'&&a.plannedMD&&getAsgnDays(a.id)>a.plannedMD){
+      const md=getAsgnDays(a.id);
+      tasks.push({pri:2,type:'MD-OVER',title:`Man-days exceeded — ${getClientName(a.clientCode)}`,
+        detail:`${a.id} · ${md} actual vs ${a.plannedMD} planned man-days · scope creep? inform partner ${a.partner}`,
+        age:`+${(md-a.plannedMD).toFixed(1)} MD`,ageN:md-a.plannedMD,actions:[]});
+    }
+    // R3: completed, not billed
+    if(a.status==='Completed'&&!a.invoiceNo){
+      const age=a.actualEnd?daysBetween(a.actualEnd,t):0;
+      tasks.push({pri:age>3?1:2,type:'BILL',title:`Raise invoice — ${getClientName(a.clientCode)}`,
+        detail:`${a.id} · ${a.service} · fee ${fmtNPR(a.fee)} · completed ${fmtDateY(a.actualEnd)}${a.handover?' · deliverables handed over ✓':' · ⚠ handover not confirmed'}`,
+        age:age+'d ago',ageN:age,actions:[{l:'Raise Invoice',c:'btn-gold',f:`openInvoiceModal('${a.id}')`}]});
+    }
+    // R4: WP countdown
+    if(a.status==='Completed'&&(!a.wp||!a.wp.received)){
+      const due=a.actualEnd?addDays(a.actualEnd,7):null;
+      const overdue=due&&t>due;
+      const dl=due?daysBetween(t,due):0;
+      tasks.push({pri:overdue?1:3,type:'WP',
+        title:overdue?`WP OVERDUE — chase ${a.leader}`:`WP due ${fmtDateY(due)} — ${a.leader}`,
+        detail:`${a.id} · ${getClientName(a.clientCode)}${overdue?' · escalate to '+a.partner:''}`,
+        age:overdue?Math.abs(dl)+'d late':dl+'d left',ageN:overdue?100+Math.abs(dl):0,
+        actions:[{l:'WP Received',c:'btn-green',f:`openWPRModal('${a.id}')`}]});
+    }
+    // R5: payment follow-up after credit days
+    const out=outstandingOf(a);
+    if(a.invoiceNo&&out>0){
+      const due=dueDateOf(a);
+      const past=due?daysBetween(due,t):0;
+      if(past>=0){
+        let pri=2,esc='Due now — first follow-up call';
+        if(past>30){pri=1;esc='PARTNER ESCALATION → '+a.partner;}
+        else if(past>15){pri=1;esc='Firm follow-up — call again, request date commitment';}
+        const fu=a.followups||[];
+        tasks.push({pri,type:'PAY',title:`Collect payment — ${getClientName(a.clientCode)}`,
+          detail:`${a.invoiceNo} · ${fmtNPR(out)} outstanding · credit ${c.credit||30}d expired ${fmtDateY(due)} · ${esc}${fu.length?` · last follow-up ${fmtDateY(fu[fu.length-1].date)}`:' · never followed up'}`,
+          contact:`📞 ${c.bcontact||'⚠ no billing contact set'} · ${c.bphone||'—'}`,
+          age:past+'d past due',ageN:past,
+          actions:[{l:'Record Payment',c:'btn-green',f:`openPaymentModal('${a.id}')`},{l:'Log Follow-up',c:'btn-blue',f:`logFollowup('${a.id}')`}]});
+      }
+    }
+    // R7: in progress, no logs in last 3 working days
+    if(a.status==='In Progress'){
+      const recent=lastWorkingDays(3);
+      const everLogged=DB.log.some(l=>l.asgnId===a.id);
+      const hasRecent=DB.log.some(l=>l.asgnId===a.id&&recent.includes(l.date));
+      if(everLogged&&!hasRecent&&recent.length){
+        tasks.push({pri:3,type:'STAFF',title:`No staff logged — ${getClientName(a.clientCode)}`,
+          detail:`${a.id} · nothing in Day Sheet for last 3 working days · stalled work or missed entry?`,
+          age:'check',ageN:0,actions:[{l:'Open Day Sheet',c:'btn-blue',f:`navigate('daysheet')`}]});
+      }
+    }
+  });
+  // R8: compliance deadlines
+  (DB.compliance||[]).forEach(cp=>{
+    if(cp.status!=='Pending')return;
+    const dl=daysBetween(t,cp.due);
+    if(dl<=14){
+      tasks.push({pri:dl<0?1:dl<=7?1:2,type:'COMPLY',
+        title:dl<0?`STATUTORY OVERDUE — ${cp.type}`:`${cp.type} due in ${dl}d`,
+        detail:`${getClientName(cp.clientCode)} · due ${fmtDateY(cp.due)} · ${cp.partner}${cp.note?' · '+cp.note:''}${dl<0?' · file immediately — penalties accrue':''}`,
+        age:dl<0?Math.abs(dl)+'d overdue':dl+'d left',ageN:dl<0?200+Math.abs(dl):14-dl,
+        actions:[{l:'Mark Filed',c:'btn-green',f:`fileComp('${cp.id}')`}]});
+    }
+  });
+  // R9: recurring engagement renewal
+  DB.assignments.forEach(a=>{
+    if((a.recur==='annual'||a.recur==='monthly')&&a.status==='Completed'&&a.invoiceNo&&outstandingOf(a)<=0){
+      const exists=DB.assignments.some(x=>x.id!==a.id&&x.clientCode===a.clientCode&&x.service===a.service&&x.plannedStart>a.plannedStart);
+      if(!exists){
+        tasks.push({pri:3,type:'RENEW',title:`Create next ${a.recur} cycle — ${getClientName(a.clientCode)}`,
+          detail:`${a.id} (${a.service}) settled · recurring engagement — generate next period so the client never silently drops off`,
+          age:a.recur,ageN:0,actions:[{l:'Clone Next Cycle',c:'btn-blue',f:`cloneNext('${a.id}')`}]});
+      }
+    }
+  });
+  // R6: deployment closure queue
+  const expiring=DB.deployments.filter(d=>!d.released&&effectiveTo(d)<=addDays(t,1));
+  if(expiring.length){
+    tasks.push({pri:2,type:'HR',title:`${expiring.length} deployment block(s) need closure`,
+      detail:expiring.slice(0,4).map(d=>`${getStaffName(d.staffCode)} (${d.asgnId})`).join(' · ')+(expiring.length>4?' …':''),
+      age:'today',ageN:1,actions:[{l:'Open Today View',c:'btn-blue',f:`navigate('today')`}]});
+  }
+  tasks.sort((x,y)=>x.pri-y.pri||y.ageN-x.ageN);
+  return tasks;
+}
+
+function renderActions(){
+  const tasks=computeTasks();
+  const p1=tasks.filter(t=>t.pri===1),p2=tasks.filter(t=>t.pri===2),p3=tasks.filter(t=>t.pri===3);
+  const out=DB.assignments.reduce((s,a)=>s+outstandingOf(a),0);
+  const coll=DB.assignments.reduce((s,a)=>s+(a.received||0),0);
+  document.getElementById('ac-kpis').innerHTML=`
+    <div class="kpi-card red"><div class="kpi-label">Urgent (P1)</div><div class="kpi-val red">${p1.length}</div><div class="kpi-sub">act today</div></div>
+    <div class="kpi-card gold"><div class="kpi-label">Due Soon (P2)</div><div class="kpi-val gold">${p2.length}</div><div class="kpi-sub">this week</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Outstanding AR</div><div class="kpi-val red">${fmtNPR(out)}</div><div class="kpi-sub">uncollected</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Collected FY</div><div class="kpi-val green">${fmtNPR(coll)}</div><div class="kpi-sub">received to date</div></div>`;
+  const grp=(arr,label,color)=>{
+    if(!arr.length)return'';
+    let h=`<div class="group-hdr" style="color:${color}">▌ ${label} (${arr.length})</div>`;
+    arr.forEach(t=>{
+      h+=`<div style="background:var(--card);border:1px solid var(--border);border-left:3px solid ${color};border-radius:var(--r2);padding:14px 16px;margin-bottom:9px;display:flex;align-items:center;gap:14px">
+        <span class="badge ${t.pri===1?'badge-red':t.pri===2?'badge-gold':'badge-blue'}">P${t.pri} ${t.type}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px">${t.title}</div>
+          <div style="font-size:11px;color:var(--t2);font-family:var(--mono);margin-top:2px;line-height:1.5">${t.detail}</div>
+          ${t.contact?`<div style="font-size:11px;color:var(--green);font-family:var(--mono);margin-top:3px">${t.contact}</div>`:''}
+        </div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--t3);min-width:70px;text-align:right">${t.age}</div>
+        <div style="display:flex;gap:6px" class="${t.actions.length?'admin-only':''}">${t.actions.map(x=>`<button class="btn btn-sm ${x.c}" onclick="${x.f}">${x.l}</button>`).join('')}</div>
+      </div>`;
+    });
+    return h;
+  };
+  let html=grp(p1,'Urgent — Act Today','var(--red)')+grp(p2,'Due Soon','var(--gold)')+grp(p3,'Routine','var(--blue)');
+  if(!tasks.length)html=`<div style="text-align:center;padding:50px;color:var(--green);font-family:var(--mono)"><div style="font-size:38px">✓</div>All clear — no pending workflow tasks</div>`;
+  document.getElementById('action-list').innerHTML=html;
+  updateActionBadge(tasks);
+}
+function updateActionBadge(tasks){
+  tasks=tasks||computeTasks();
+  const n=tasks.filter(t=>t.pri<=2).length;
+  const nc=document.getElementById('nc-actions');
+  if(nc){nc.textContent=n;nc.classList.toggle('zero',!n);}
+  const pay=tasks.filter(t=>t.type==='PAY').length;
+  const nb=document.getElementById('nc-billing');
+  if(nb){nb.textContent=pay;nb.classList.toggle('zero',!pay);}
+  if(typeof updateCompBadge==='function')updateCompBadge();
+}
+
+// transitions
+function startAsgn(id){
+  const a=DB.assignments.find(x=>x.id===id);if(!a)return;
+  a.status='In Progress';a.actualStart=a.actualStart||todayStr();
+  persist();refreshAll();showToast(`✓ ${id} → In Progress`,'success');
+}
+function openCompleteModal(id){
+  activeAsgnId=id;
+  const a=DB.assignments.find(x=>x.id===id);
+  document.getElementById('mc-info').innerHTML=`<strong style="color:var(--primary)">${a.id}</strong> — ${getClientName(a.clientCode)} · ${a.service}<br>Man-days: <span style="color:var(--blue)">${getAsgnDays(id)}</span> vs planned ${a.plannedMD||'—'} · Cost: <span style="color:var(--gold)">${ROLE==='admin'?fmtNPR(getAsgnCost(id)):'admin'}</span> · Fee: ${fmtNPR(a.fee)}`;
+  document.getElementById('mc-date').value=todayStr();
+  openM('modal-complete');
+}
+function confirmComplete(){
+  const a=DB.assignments.find(x=>x.id===activeAsgnId);if(!a)return;
+  a.status='Completed';
+  a.actualEnd=document.getElementById('mc-date').value||todayStr();
+  a.handover=document.getElementById('mc-handover').value.startsWith('Yes');
+  persist();closeModal('modal-complete');refreshAll();
+  showToast(`✓ ${a.id} completed → WP countdown + invoice task created automatically`,'success');
+  navigate('actions');
+}
+function openInvoiceModal(id){
+  activeAsgnId=id;
+  const a=DB.assignments.find(x=>x.id===id);const c=clientOf(a);
+  document.getElementById('inv-info').innerHTML=`<strong style="color:var(--primary)">${a.id}</strong> — ${getClientName(a.clientCode)}<br>Fee: <span style="color:var(--green)">${fmtNPR(a.fee)}</span> · Credit: ${c.credit||30}d · Billing contact: <span style="color:var(--gold)">${c.bcontact||'⚠ not set'} (${c.bphone||'—'})</span>`;
+  document.getElementById('inv-no').value='GPR-INV-'+String(DB.assignments.filter(x=>x.invoiceNo).length+1).padStart(3,'0');
+  document.getElementById('inv-date').value=todayStr();
+  document.getElementById('inv-amt').value=a.fee;
+  openM('modal-invoice');
+}
+function confirmInvoice(){
+  const a=DB.assignments.find(x=>x.id===activeAsgnId);if(!a)return;
+  a.invoiceNo=document.getElementById('inv-no').value;
+  a.invoiceDate=document.getElementById('inv-date').value;
+  a.invoiceAmt=parseFloat(document.getElementById('inv-amt').value)||a.fee;
+  persist();closeModal('modal-invoice');refreshAll();
+  const c=clientOf(a);
+  showToast(`✓ ${a.invoiceNo} raised · follow-up auto-starts after ${c.credit||30} credit days`,'success');
+}
+function openPaymentModal(id){
+  activeAsgnId=id;
+  const a=DB.assignments.find(x=>x.id===id);
+  document.getElementById('pay-info').innerHTML=`<strong style="color:var(--primary)">${a.invoiceNo}</strong> — ${getClientName(a.clientCode)}<br>Outstanding: <span style="color:var(--red)">${fmtNPR(outstandingOf(a))}</span>`;
+  document.getElementById('pay-amt').value=outstandingOf(a);
+  document.getElementById('pay-date').value=todayStr();
+  document.getElementById('pay-tds').value=0;
+  openM('modal-payment');
+}
+function confirmPayment(){
+  const a=DB.assignments.find(x=>x.id===activeAsgnId);if(!a)return;
+  a.received=(a.received||0)+(parseFloat(document.getElementById('pay-amt').value)||0);
+  a.tds=(a.tds||0)+(parseFloat(document.getElementById('pay-tds').value)||0);
+  a.payDate=document.getElementById('pay-date').value;
+  persist();closeModal('modal-payment');refreshAll();
+  const out=outstandingOf(a);
+  showToast(out<=0?`✓ ${a.id} FULLY SETTLED`:`✓ Payment recorded · ${fmtNPR(out)} still outstanding`,'success');
+}
+function openWPRModal(id){
+  activeAsgnId=id;
+  const a=DB.assignments.find(x=>x.id===id);
+  const due=a.actualEnd?addDays(a.actualEnd,7):null;
+  document.getElementById('wpr-info').innerHTML=`<strong style="color:var(--primary)">${a.id}</strong> · Leader: ${a.leader} · was due ${fmtDateY(due)}`;
+  document.getElementById('wpr-date').value=todayStr();
+  openM('modal-wpr');
+}
+function confirmWPR(){
+  const a=DB.assignments.find(x=>x.id===activeAsgnId);if(!a)return;
+  a.wp={received:document.getElementById('wpr-date').value,mode:document.getElementById('wpr-mode').value,ref:document.getElementById('wpr-ref').value};
+  persist();closeModal('modal-wpr');refreshAll();
+  showToast(`✓ WP received for ${a.id} — custody: ${a.wp.ref||a.wp.mode}`,'success');
+}
+function logFollowup(id){
+  const a=DB.assignments.find(x=>x.id===id);if(!a)return;
+  const note=prompt(`Follow-up note for ${a.invoiceNo} (${getClientName(a.clientCode)}):\nWho did you speak to? What was promised?`);
+  if(note===null)return;
+  (a.followups=a.followups||[]).push({date:todayStr(),note:note||'called'});
+  persist();refreshAll();
+  showToast('✓ Follow-up logged — history visible to partners','success');
+}
+
+// billing view
+function renderBilling(){
+  const billed=DB.assignments.filter(a=>a.invoiceNo);
+  const tbody=document.getElementById('tbl-billing');
+  if(!billed.length){tbody.innerHTML=`<tr><td colspan="11" class="tbl-empty">No invoices yet — raise them from the Action Center after completion</td></tr>`;return;}
+  const t=todayStr();
+  tbody.innerHTML=billed.map(a=>{
+    const c=clientOf(a);const out=outstandingOf(a);
+    const due=dueDateOf(a);const past=out>0&&due?daysBetween(due,t):0;
+    let esc='<span class="badge badge-green">Within credit</span>';
+    if(out<=0)esc='<span class="badge badge-green">PAID ✓</span>';
+    else if(past>30)esc='<span class="badge badge-red">PARTNER ESC.</span>';
+    else if(past>15)esc='<span class="badge badge-red">FIRM F/UP</span>';
+    else if(past>=0&&out>0)esc='<span class="badge badge-gold">DUE — CALL</span>';
+    const fu=a.followups||[];
+    return`<tr>
+      <td style="color:var(--primary);font-size:11px">${a.id}</td>
+      <td><strong>${getClientName(a.clientCode)}</strong></td>
+      <td style="font-size:11px">${c.bcontact||'—'}<br><span style="color:var(--green)">${c.bphone||''}</span></td>
+      <td>${a.invoiceNo}<br><span style="color:var(--t3);font-size:10px">${fmtDateY(a.invoiceDate)}</span></td>
+      <td class="num">${fmtNPR(a.invoiceAmt)}</td>
+      <td class="num" style="color:var(--green)">${fmtNPR((a.received||0))}${a.tds?`<br><span style="font-size:9px;color:var(--t3)">+TDS ${fmtNPR(a.tds)}</span>`:''}</td>
+      <td class="num" style="color:${out>0?'var(--red)':'var(--green)'}">${fmtNPR(out)}</td>
+      <td>${fmtDateY(due)}</td>
+      <td class="num" style="color:${past>15?'var(--red)':past>0?'var(--gold)':'var(--t2)'}">${out>0&&past>0?past+'d':'—'}</td>
+      <td>${esc}<br><span style="font-size:9px;color:var(--t3)" title="${fu.map(f=>f.date+': '+f.note).join('\n')}">${fu.length} follow-up(s)</span></td>
+      <td class="admin-only">${out>0?`<button class="btn btn-sm btn-green" onclick="openPaymentModal('${a.id}')">+Pay</button> <button class="btn btn-sm btn-blue" onclick="logFollowup('${a.id}')">F/up</button>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+// extend assignment register with workflow next-action — override renderAssignments
+const _renderAssignmentsP1=renderAssignments;
+renderAssignments=function(){
+  const tbody=document.getElementById('tbl-assignments');
+  tbody.innerHTML=DB.assignments.map(a=>{
+    const md=getAsgnDays(a.id),cost=getAsgnCost(a.id);
+    const mdOver=a.plannedMD&&md>a.plannedMD;
+    let next='';
+    if(a.status==='Planning')next=`<button class="btn btn-sm btn-blue admin-only" onclick="startAsgn('${a.id}')">Start →</button>`;
+    else if(a.status==='In Progress')next=`<button class="btn btn-sm btn-green admin-only" onclick="openCompleteModal('${a.id}')">Complete →</button>`;
+    else if(a.status==='Completed'&&!a.invoiceNo)next=`<button class="btn btn-sm btn-gold admin-only" onclick="openInvoiceModal('${a.id}')">Invoice →</button>`;
+    else if(a.invoiceNo&&outstandingOf(a)>0)next=`<button class="btn btn-sm btn-green admin-only" onclick="openPaymentModal('${a.id}')">Payment →</button>`;
+    else if(a.invoiceNo)next='<span style="color:var(--green);font-size:10px">✓ Settled</span>';
+    return`<tr>
+      <td style="color:var(--primary);font-size:11px">${a.id}</td>
+      <td><strong>${getClientName(a.clientCode)}</strong></td>
+      <td>${a.service}</td><td style="font-size:11px">${a.partner}</td><td style="font-size:11px">${a.leader}</td>
+      <td style="font-size:11px">${fmtDate(a.plannedStart)} → ${fmtDate(a.plannedEnd)}</td>
+      <td class="num">${fmtNPR(a.fee)}</td>
+      <td class="num" style="color:var(--t2)">${a.plannedMD||'—'}</td>
+      <td class="num" style="color:${mdOver?'var(--red)':'var(--blue)'}">${md}${mdOver?' ⚠':''}</td>
+      <td class="num" style="color:var(--gold)">${ROLE==='admin'?fmtNPR(cost):'•••'}</td>
+      <td>${statusBadge(a.status)} ${next}</td>
+    </tr>`;
+  }).join('');
+};
+
+// ════════ PHASE 4 — COMPLIANCE ════════
+function renderCompliance(){
+  const t=todayStr();
+  const list=[...(DB.compliance||[])].sort((a,b)=>a.due.localeCompare(b.due));
+  const tbody=document.getElementById('tbl-comp');
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="8" class="tbl-empty">No deadlines registered — add VAT / TDS / OCR dates per client</td></tr>`;return;}
+  tbody.innerHTML=list.map(cp=>{
+    const dl=daysBetween(t,cp.due);
+    const dchip=cp.status!=='Pending'?'<span class="badge badge-green">Filed</span>'
+      :dl<0?`<span class="badge badge-red">${Math.abs(dl)}d OVERDUE</span>`
+      :dl<=7?`<span class="badge badge-gold">${dl}d</span>`
+      :`<span class="badge badge-gray">${dl}d</span>`;
+    return`<tr>
+      <td><strong>${getClientName(cp.clientCode)}</strong></td>
+      <td>${cp.type}</td>
+      <td><span class="badge ${cp.freq==='monthly'?'badge-blue':cp.freq==='annual'?'badge-purple':'badge-gray'}">${cp.freq}</span></td>
+      <td class="mono">${fmtDateY(cp.due)}</td>
+      <td class="num">${dchip}</td>
+      <td style="font-size:12px">${cp.partner}</td>
+      <td>${cp.status==='Pending'?'<span class="badge badge-gold">Pending</span>':'<span class="badge badge-green">Filed</span>'}</td>
+      <td class="admin-only">${cp.status==='Pending'?`<button class="btn btn-sm btn-green" onclick="fileComp('${cp.id}')">Mark Filed</button>`:''}</td>
+    </tr>`;
+  }).join('');
+  updateCompBadge();
+}
+function updateCompBadge(){
+  const t=todayStr();
+  const n=(DB.compliance||[]).filter(cp=>cp.status==='Pending'&&daysBetween(t,cp.due)<=7).length;
+  const el=document.getElementById('nc-comp');
+  if(el){el.textContent=n;el.classList.toggle('zero',!n);}
+}
+function openCompModal(){
+  document.getElementById('cp-client').innerHTML=DB.clients.map(c=>`<option value="${c.code}">${c.name}</option>`).join('');
+  document.getElementById('cp-partner').innerHTML=PARTNERS.map(p=>`<option>${p}</option>`).join('');
+  document.getElementById('cp-due').value=addDays(todayStr(),7);
+  openM('modal-comp');
+}
+function saveComp(){
+  const due=document.getElementById('cp-due').value;
+  if(!due){alert('Due date required');return;}
+  DB.compliance.push({id:'CMP-'+String(DB.compliance.length+1).padStart(3,'0'),
+    clientCode:document.getElementById('cp-client').value,type:document.getElementById('cp-type').value,
+    freq:document.getElementById('cp-freq').value,due,partner:document.getElementById('cp-partner').value,
+    status:'Pending',note:document.getElementById('cp-note').value});
+  persist();closeModal('modal-comp');refreshAll();
+  if(document.getElementById('view-compliance').classList.contains('active'))renderCompliance();
+  showToast('Deadline registered — Action Center will alert from 14 days out','success');
+}
+function fileComp(id){
+  const cp=DB.compliance.find(x=>x.id===id);if(!cp)return;
+  cp.status='Filed';
+  let msg=`${cp.type} marked filed for ${getClientName(cp.clientCode)}`;
+  if(cp.freq==='monthly'||cp.freq==='annual'){
+    const d=new Date(cp.due);
+    if(cp.freq==='monthly')d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);
+    DB.compliance.push({...cp,id:'CMP-'+String(DB.compliance.length+1).padStart(3,'0'),due:iso(d),status:'Pending'});
+    msg+=` — next ${cp.freq} cycle auto-created for ${fmtDateY(iso(d))}`;
+  }
+  persist();refreshAll();
+  if(document.getElementById('view-compliance').classList.contains('active'))renderCompliance();
+  showToast(msg,'success');
+}
+function cloneNext(id){
+  const a=DB.assignments.find(x=>x.id===id);if(!a)return;
+  const shift=(ds,fn)=>{if(!ds)return'';const d=new Date(ds);fn(d);return iso(d);};
+  const mv=a.recur==='monthly'?(d=>d.setMonth(d.getMonth()+1)):(d=>d.setFullYear(d.getFullYear()+1));
+  const nid='GPR-82-'+String(DB.assignments.length+1).padStart(3,'0');
+  DB.assignments.push({id:nid,clientCode:a.clientCode,service:a.service,desc:a.desc,partner:a.partner,leader:a.leader,
+    fee:a.fee,plannedMD:a.plannedMD,plannedStart:shift(a.plannedStart,mv),plannedEnd:shift(a.plannedEnd,mv),
+    status:'Planning',actualStart:'',actualEnd:'',wp:null,invoiceNo:'',invoiceDate:'',invoiceAmt:0,received:0,tds:0,payDate:'',followups:[],handover:false,recur:a.recur});
+  persist();refreshAll();
+  showToast(`${nid} created for next ${a.recur} cycle — in Planning`,'success');
+}
+
+// ════════ PHASE 4 — PARTNER COCKPIT ════════
+function stageOf(a){
+  if(a.invoiceNo&&outstandingOf(a)<=0&&a.invoiceAmt>0)return'Settled';
+  if(a.invoiceNo)return'Billed';
+  return a.status;
+}
+function renderCockpit(){
+  const t=todayStr();
+  const A=DB.assignments;
+  const active=A.filter(a=>a.status==='In Progress').length;
+  const pipeline=A.filter(a=>a.status!=='Cancelled').reduce((s,a)=>s+(a.fee||0),0);
+  const billed=A.reduce((s,a)=>s+(a.invoiceAmt||0),0);
+  const collected=A.reduce((s,a)=>s+(a.received||0)+(a.tds||0),0);
+  const outstanding=A.reduce((s,a)=>s+outstandingOf(a),0);
+  const collRate=billed>0?Math.round(collected/billed*100):0;
+  const compDue=(DB.compliance||[]).filter(c=>c.status==='Pending'&&daysBetween(t,c.due)<=14).length;
+  document.getElementById('ck-kpis').innerHTML=`
+    <div class="kpi-card blue"><div class="kpi-label">Active Engagements</div><div class="kpi-val blue">${active}</div><div class="kpi-sub">of ${A.length} total FY</div></div>
+    <div class="kpi-card orange"><div class="kpi-label">Fee Pipeline</div><div class="kpi-val orange">${fmtNPR(pipeline)}</div><div class="kpi-sub">agreed fees FY 2082/83</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Collected</div><div class="kpi-val green">${fmtNPR(collected)}</div><div class="kpi-sub">${collRate}% of billed</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Outstanding AR</div><div class="kpi-val red">${fmtNPR(outstanding)}</div><div class="kpi-sub">uncollected</div></div>
+    <div class="kpi-card gold"><div class="kpi-label">Compliance Due 14d</div><div class="kpi-val gold">${compDue}</div><div class="kpi-sub">statutory deadlines</div></div>`;
+
+  // AR aging
+  const buckets={'Within credit':0,'1–30d past due':0,'31–60d past due':0,'60d+ past due':0};
+  A.forEach(a=>{
+    const out=outstandingOf(a);if(!a.invoiceNo||out<=0)return;
+    const due=dueDateOf(a);const p=due?daysBetween(due,t):0;
+    if(p<=0)buckets['Within credit']+=out;
+    else if(p<=30)buckets['1–30d past due']+=out;
+    else if(p<=60)buckets['31–60d past due']+=out;
+    else buckets['60d+ past due']+=out;
+  });
+  const maxB=Math.max(1,...Object.values(buckets));
+  const bCol={'Within credit':'var(--green)','1–30d past due':'var(--gold)','31–60d past due':'var(--primary)','60d+ past due':'var(--red)'};
+  document.getElementById('ck-aging').innerHTML=Object.entries(buckets).map(([k,v])=>`
+    <div class="aging-row"><span class="aging-label">${k}</span>
+    <div class="hbar"><div style="width:${Math.round(v/maxB*100)}%;background:${bCol[k]}"></div></div>
+    <span class="aging-val">${fmtNPR(v)}</span></div>`).join('')
+    +(outstanding<=0?'<div style="color:var(--green);font-size:12px;margin-top:6px">All receivables collected</div>':'');
+
+  // utilization this month
+  const m=t.substring(0,7);
+  const wdElapsed=DB.calendar.filter(d=>d.date.startsWith(m)&&d.date<=t&&d.status==='Working Day').length;
+  const activeStaff=DB.staff.filter(s=>s.status==='Active');
+  let rows='';
+  let totLogged=0;
+  activeStaff.forEach(s=>{
+    const logged=DB.log.filter(l=>l.staffCode===s.code&&l.date.startsWith(m)).reduce((x,l)=>x+parseFloat(l.days),0);
+    totLogged+=logged;
+    const pct=wdElapsed>0?Math.min(100,Math.round(logged/wdElapsed*100)):0;
+    rows+=`<div class="aging-row"><span class="aging-label" style="width:130px">${s.name.split(' ')[0]} ${s.name.split(' ')[1]?s.name.split(' ')[1][0]+'.':''}</span>
+      <div class="hbar"><div style="width:${pct}%;background:${pct>=70?'var(--green)':pct>=40?'var(--gold)':'var(--red)'}"></div></div>
+      <span class="aging-val">${logged}/${wdElapsed}d · ${pct}%</span></div>`;
+  });
+  const cap=activeStaff.length*wdElapsed;
+  const firmPct=cap>0?Math.round(totLogged/cap*100):0;
+  document.getElementById('ck-util').innerHTML=`<div style="font-size:12px;color:var(--t2);margin-bottom:12px">Firm utilization: <strong style="color:var(--text)">${firmPct}%</strong> — ${totLogged} logged of ${cap} available staff-days (${wdElapsed} working days elapsed)</div>`+rows;
+
+  // by partner
+  const byP={};
+  A.forEach(a=>{
+    const p=byP[a.partner]=byP[a.partner]||{n:0,act:0,fee:0,bill:0,coll:0,out:0};
+    p.n++;if(a.status==='In Progress')p.act++;
+    p.fee+=a.fee||0;p.bill+=a.invoiceAmt||0;p.coll+=(a.received||0)+(a.tds||0);p.out+=outstandingOf(a);
+  });
+  document.getElementById('ck-partner').innerHTML=Object.entries(byP).map(([p,v])=>`<tr>
+    <td><strong>${p}</strong></td><td class="num">${v.n}</td><td class="num">${v.act}</td>
+    <td class="num">${fmtNPR(v.fee)}</td><td class="num">${fmtNPR(v.bill)}</td>
+    <td class="num" style="color:var(--green)">${fmtNPR(v.coll)}</td>
+    <td class="num" style="color:${v.out>0?'var(--red)':'var(--green)'}">${fmtNPR(v.out)}</td></tr>`).join('');
+
+  // engagements live table
+  document.getElementById('ck-engagements').innerHTML=A.map(a=>{
+    const st=stageOf(a);
+    const cost=getAsgnCost(a.id);
+    const burn=a.fee>0?Math.round(cost/a.fee*100):0;
+    const dl=a.plannedEnd&&a.status==='In Progress'?daysBetween(t,a.plannedEnd):null;
+    const flags=[];
+    if(dl!==null&&dl<0)flags.push('<span class="badge badge-red">'+Math.abs(dl)+'d over</span>');
+    if(a.plannedMD&&getAsgnDays(a.id)>a.plannedMD)flags.push('<span class="badge badge-gold">MD over</span>');
+    if(a.status==='Completed'&&!a.invoiceNo)flags.push('<span class="badge badge-red">UNBILLED</span>');
+    if(a.status==='Completed'&&(!a.wp||!a.wp.received))flags.push('<span class="badge badge-gold">WP pending</span>');
+    if(a.recur&&a.recur!=='none')flags.push('<span class="badge badge-purple">recurring</span>');
+    const stB={'Planning':'badge-gray','In Progress':'badge-blue','Completed':'badge-gold','Billed':'badge-orange','Settled':'badge-green','On Hold':'badge-gold','Cancelled':'badge-red'};
+    return`<tr>
+      <td class="mono" style="color:var(--primary-text)">${a.id}</td>
+      <td><strong>${getClientName(a.clientCode)}</strong><br><span style="font-size:11px;color:var(--t3)">${a.service}</span></td>
+      <td style="font-size:12px">${a.partner}</td>
+      <td><span class="badge ${stB[st]||'badge-gray'}">${st}</span></td>
+      <td class="mono" style="font-size:11.5px">${a.plannedEnd?fmtDateY(a.plannedEnd):'—'}</td>
+      <td class="num">${fmtNPR(a.fee)}</td>
+      <td><div style="display:flex;align-items:center;gap:8px;min-width:120px"><div class="hbar" style="min-width:64px"><div style="width:${Math.min(100,burn)}%;background:${burn>80?'var(--red)':burn>55?'var(--gold)':'var(--green)'}"></div></div><span class="mono" style="font-size:11px;color:var(--t2)">${burn}%</span></div></td>
+      <td class="num" style="color:${outstandingOf(a)>0?'var(--red)':'var(--green)'}">${fmtNPR(outstandingOf(a))}</td>
+      <td>${flags.join(' ')||'<span style="color:var(--t3)">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════ THEME / MODAL UX / INIT ════════
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('gpr_theme',t);
+  const u=document.getElementById('theme-icon');
+  if(u)u.setAttribute('href',t==='dark'?'#i-sun':'#i-moon');
+}
+function toggleTheme(){
+  applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+}
+applyTheme(localStorage.getItem('gpr_theme')||'light');
+
+function openM(id){
+  const m=document.getElementById(id);
+  if(!m)return;
+  m.classList.add('open');
+  setTimeout(()=>{const f=m.querySelector('input:not([type=checkbox]),select');if(f)f.focus();},60);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const open=document.querySelector('.modal-bg.open');
+    if(open)open.classList.remove('open');
+  }
+});
+
+// init phase 2 (auto-login moved here so Phase 2 functions exist before navigate runs)
+tryRestoreHandle();
+updateActionBadge();
+if(ROLE){enterApp();}
+</script>
+</body>
+</html>
