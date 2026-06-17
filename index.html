@@ -242,6 +242,19 @@ input[type="date"]{font-family:var(--mono);font-size:12.5px}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .task-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:15px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm);flex-wrap:wrap}
 .settings-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:22px;box-shadow:var(--shadow-sm)}
+/* ════════ MOBILE AUDIT ════════ */
+.ma-check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:12.5px;font-weight:500;color:var(--t2);transition:all 120ms var(--ease);user-select:none}
+.ma-check-item:hover{border-color:var(--border-2);color:var(--text)}
+.ma-check-item.sel{border-color:var(--red);background:var(--red-tint);color:var(--red)}
+.ma-check-item input[type=checkbox]{pointer-events:none;margin-top:2px;flex-shrink:0;accent-color:var(--red)}
+.ma-finding-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px;margin-bottom:10px}
+.ma-finding-card.crit{border-left:4px solid var(--red)}
+.ma-finding-card.high{border-left:4px solid var(--primary)}
+.ma-finding-card.med{border-left:4px solid var(--gold)}
+.ma-finding-card.low{border-left:4px solid var(--green)}
+.ma-rec-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.ma-rec-item:last-child{border-bottom:none}
+.ma-rec-num{width:24px;height:24px;border-radius:50%;background:var(--primary-tint);color:var(--primary-text);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
 /* cockpit bars */
 .hbar{height:9px;border-radius:5px;background:var(--surface-2);overflow:hidden;min-width:90px;flex:1}
 .hbar>div{height:100%;border-radius:5px;transition:width .3s var(--ease)}
@@ -289,6 +302,11 @@ input[type="date"]{font-family:var(--mono);font-size:12.5px}
 <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="i-alert-tri" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+<symbol id="i-wifi-off" viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.56 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
 </svg>
 <!-- LOGIN -->
 <div class="login-screen" id="login-screen">
@@ -342,6 +360,8 @@ input[type="date"]{font-family:var(--mono);font-size:12.5px}
   <div class="nav-item" data-view="staff"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">Staff</span></div>
   <div class="sb-section">Data</div>
   <div class="nav-item" data-view="backup"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span class="nav-label">Backup &amp; Sync</span></div>
+  <div class="sb-section">Security</div>
+  <div class="nav-item" data-view="mobile-audit"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span class="nav-label">Mobile Storage Audit</span></div>
   <div class="sb-footer">Kamalpokhari, Kathmandu<br><span id="sb-clock">—</span></div>
 </nav>
 <main class="main">
@@ -607,6 +627,142 @@ input[type="date"]{font-family:var(--mono);font-size:12.5px}
       <div class="admin-only" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px;grid-column:1/-1">
         <div style="font-weight:800;margin-bottom:8px;color:var(--red)">Reset</div>
         <button class="btn btn-red" onclick="resetData()">Reset to Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE STORAGE AUDIT -->
+  <div id="view-mobile-audit" class="view">
+    <div class="page-hdr" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+      <div>
+        <h1>Mobile Storage &amp; Malware Audit</h1>
+        <p>IT Security assessment — identify malware, risky apps, and performance threats on mobile devices</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="resetMobileAudit()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>Reset</button>
+        <button class="btn btn-primary" onclick="runMobileAudit()"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Run Audit</button>
+      </div>
+    </div>
+
+    <!-- Device Info -->
+    <div class="settings-card" style="margin-bottom:14px">
+      <div class="group-hdr" style="margin-top:0;color:var(--blue)"><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg>Device Information</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Device Platform</label>
+          <select id="ma-platform">
+            <option value="">— Select —</option>
+            <option value="android">Android</option>
+            <option value="ios">iOS (iPhone/iPad)</option>
+            <option value="other">Other / Unknown</option>
+          </select>
+        </div>
+        <div class="form-group"><label>OS Version</label><input type="text" id="ma-osver" placeholder="e.g. Android 13, iOS 17.4"></div>
+        <div class="form-group"><label>Device Model</label><input type="text" id="ma-model" placeholder="e.g. Samsung Galaxy A54"></div>
+        <div class="form-group"><label>Storage Used / Total (GB)</label><input type="text" id="ma-storage" placeholder="e.g. 48 GB used of 64 GB"></div>
+        <div class="form-group"><label>Number of Installed Apps (approx.)</label><input type="number" id="ma-appcount" placeholder="e.g. 85" min="0"></div>
+        <div class="form-group"><label>Date of Last Security Update</label><input type="date" id="ma-lastpatch"></div>
+      </div>
+    </div>
+
+    <!-- Performance Symptoms -->
+    <div class="settings-card" style="margin-bottom:14px">
+      <div class="group-hdr" style="margin-top:0;color:var(--primary-text)"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg>Performance Symptoms <span style="font-weight:400;font-size:11px;color:var(--t3)">(check all that apply)</span></div>
+      <div id="ma-perf-checks" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="perf" data-threat="Adware/Cryptominer"> Device noticeably slower than before</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="perf" data-threat="Adware/Battery drain malware"> Battery draining significantly faster</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="perf" data-threat="Cryptomining malware"> Phone overheating without heavy use</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="perf" data-threat="Rootkit/System malware"> Random crashes or unexpected restarts</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="2" data-cat="perf" data-threat="Adware"> Screen flickering or touch unresponsive</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="perf" data-threat="Resource hijacker"> High CPU usage shown in battery stats</label>
+      </div>
+    </div>
+
+    <!-- App Behavior -->
+    <div class="settings-card" style="margin-bottom:14px">
+      <div class="group-hdr" style="margin-top:0;color:var(--red)"><svg class="ic" aria-hidden="true"><use href="#i-alert-tri"/></svg>App Behavior Indicators</div>
+      <div id="ma-app-checks" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="app" data-threat="Trojan/Backdoor"> Unfamiliar apps you did not install</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="app" data-threat="Adware"> Pop-up ads appearing outside browsers</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="app" data-threat="Spyware/PUP"> Apps requesting permissions unrelated to function</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="app" data-threat="Adware/Malware"> Apps consuming excessive background data</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="app" data-threat="Buggy/Malware"> Apps crashing frequently after recent install</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="app" data-threat="Fake app/Phishing"> App icons changed or disappeared suddenly</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="app" data-threat="PUP/Bloatware"> Multiple antivirus/cleaner/optimizer apps installed</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="app" data-threat="SMS Trojan"> Apps were sideloaded from APK files (Android)</label>
+      </div>
+    </div>
+
+    <!-- Network/Data Symptoms -->
+    <div class="settings-card" style="margin-bottom:14px">
+      <div class="group-hdr" style="margin-top:0;color:var(--purple)"><svg class="ic" aria-hidden="true"><use href="#i-wifi-off"/></svg>Network &amp; Data Anomalies</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="net" data-threat="Spyware/Botnet"> Unexplained increase in mobile data usage</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="net" data-threat="SMS Trojan"> Strange outgoing SMS or calls in logs</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="net" data-threat="Spambot/Malware"> Contacts receiving spam messages from your number</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="net" data-threat="C2 Malware"> Unknown IP connections in network logs</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="net" data-threat="Traffic interception"> Slow internet even on fast connections</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="net" data-threat="Malicious VPN/Proxy"> Suspicious VPN app running in background</label>
+      </div>
+    </div>
+
+    <!-- Storage Indicators -->
+    <div class="settings-card" style="margin-bottom:14px">
+      <div class="group-hdr" style="margin-top:0;color:var(--gold)"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>Storage Indicators</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="stor" data-threat="Malware/Bloatware"> Storage filling up much faster than expected</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="stor" data-threat="Malware dropper"> Unknown files or folders appearing in storage</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="stor" data-threat="Ransomware"> Files or photos being encrypted/inaccessible</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="stor" data-threat="Spyware (media access)"> Photos/videos taken without your knowledge</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="stor" data-threat="File stealer"> Media files disappearing from gallery</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="stor" data-threat="Adware cache"> Large unexplained cache (1GB+ in single app)</label>
+      </div>
+    </div>
+
+    <!-- Privacy Indicators -->
+    <div class="settings-card" style="margin-bottom:14px">
+      <div class="group-hdr" style="margin-top:0;color:var(--teal)"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Privacy &amp; Account Indicators</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="priv" data-threat="Credential stealer"> Online accounts recently compromised</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="priv" data-threat="Ransomware"> Received ransom or blackmail messages</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="5" data-cat="priv" data-threat="Stalkerware/Spyware"> Camera or microphone indicator on unexpectedly</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="priv" data-threat="Stalkerware"> Location being shared without consent</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="priv" data-threat="Phishing/AiTM"> Unexpected OTP messages you didn't request</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="priv" data-threat="Session hijacker"> Being logged out of apps automatically</label>
+      </div>
+    </div>
+
+    <!-- Security Posture -->
+    <div class="settings-card" style="margin-bottom:14px">
+      <div class="group-hdr" style="margin-top:0;color:var(--t2)"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Security Posture (check any that are TRUE — these add to risk)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="config" data-threat="No authentication"> No PIN, pattern, or biometric lock set</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="config" data-threat="Sideloading risk"> &quot;Install unknown apps&quot; / sideloading enabled</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="4" data-cat="config" data-threat="Root/jailbreak exposure"> Device is rooted (Android) or jailbroken (iOS)</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="config" data-threat="Unencrypted network"> Regularly using public Wi-Fi without VPN</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="2" data-cat="config" data-threat="Unpatched vulnerabilities"> Auto-updates are disabled</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="config" data-threat="No endpoint protection"> No reputable security app installed</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="2" data-cat="config" data-threat="Shadow IT risk"> Apps installed from third-party app stores</label>
+        <label class="ma-check-item" onclick="this.classList.toggle('sel')"><input type="checkbox" class="ma-chk" data-score="3" data-cat="config" data-threat="OS vulnerability"> OS version older than 2 major releases</label>
+      </div>
+    </div>
+
+    <!-- Suspicious App Name Lookup -->
+    <div class="settings-card" style="margin-bottom:14px">
+      <div class="group-hdr" style="margin-top:0;color:var(--red)"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Suspicious App Inventory Check</div>
+      <p style="font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.7">Enter app names (one per line) installed on the device. The audit will flag apps matching known risky patterns — fake cleaners, stalkerware, excessive-permission apps, and known malicious package names.</p>
+      <textarea id="ma-applist" rows="6" style="width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:10px 12px;color:var(--text);font-family:var(--mono);font-size:12px;resize:vertical;outline:none" placeholder="e.g.&#10;SuperCleaner Pro&#10;Battery Doctor&#10;Free VPN Unlimited&#10;Phone Booster Master&#10;XHelper&#10;ES File Manager"></textarea>
+      <div id="ma-app-flags" style="margin-top:10px"></div>
+    </div>
+
+    <!-- Audit Results -->
+    <div id="ma-results" style="display:none">
+      <div class="group-hdr" style="color:var(--primary-text)"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Audit Results</div>
+      <div id="ma-score-banner" style="border-radius:var(--r2);padding:20px 24px;margin-bottom:16px;border:2px solid"></div>
+      <div id="ma-findings" style="margin-bottom:16px"></div>
+      <div id="ma-recommendations" style="margin-bottom:16px"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="exportMobileReport()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download Audit Report</button>
+        <button class="btn btn-ghost" onclick="resetMobileAudit()"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>Run New Audit</button>
       </div>
     </div>
   </div>
@@ -2148,6 +2304,246 @@ function renderCockpit(){
       <td>${flags.join(' ')||'<span style="color:var(--t3)">—</span>'}</td>
     </tr>`;
   }).join('');
+}
+
+// ════════ MOBILE STORAGE AUDIT ════════
+const RISKY_APP_PATTERNS = [
+  {pattern:/super\s*clean|phone\s*clean|junk\s*clean|ram\s*clean|1\s*tap\s*clean|quick\s*clean/i, label:'Fake Cleaner App', threat:'Adware/PUP', score:5},
+  {pattern:/battery\s*doctor|battery\s*master|battery\s*saver\s*pro|battery\s*booster/i, label:'Fake Battery Optimizer', threat:'Adware', score:4},
+  {pattern:/phone\s*boost|speed\s*boost|boost\s*master|ram\s*boost/i, label:'Fake Performance Booster', threat:'Adware/PUP', score:4},
+  {pattern:/free\s*vpn\s*unlimited|vpn\s*master|turbo\s*vpn\s*free|hola\s*vpn\s*free/i, label:'Risky Free VPN', threat:'Data harvesting/Proxy abuse', score:5},
+  {pattern:/xhelper|hiddenads|joker|hiddad|triada/i, label:'Known Malware Family', threat:'Trojan/Adware', score:10},
+  {pattern:/es\s*file\s*(explorer|manager)/i, label:'ES File Manager (flagged for data exfil)', threat:'Data exfiltration risk', score:4},
+  {pattern:/cm\s*security|du\s*antivirus|virus\s*cleaner\s*antivirus/i, label:'Fake/Low-quality Antivirus', threat:'PUP/Adware', score:4},
+  {pattern:/spy|stalker|track\s*my|monitor\s*phone|parental\s*spy/i, label:'Stalkerware/Spy App', threat:'Stalkerware', score:8},
+  {pattern:/lucky\s*patcher|game\s*guardian|cracked|modded\s*apk/i, label:'App Cracking/Piracy Tool', threat:'Trojan dropper risk', score:6},
+  {pattern:/flashlight.*pro.*free|flashlight.*ultimate/i, label:'Suspicious Flashlight App (over-permission)', threat:'Adware/PUP', score:3},
+  {pattern:/adult|18\+|xxx\s*video.*free|sexy\s*video\s*player/i, label:'Adult Content App (high adware/malware risk)', threat:'Adware/Malware', score:5},
+  {pattern:/free\s*coins|hack\s*tool|cheats?\s*for|unlimited\s*gems/i, label:'Game Hack/Cheat Tool', threat:'Trojan', score:5},
+  {pattern:/kms\s*auto|activat|crack\s*tool|patch\s*tool/i, label:'Software Cracking Tool', threat:'Malware dropper', score:7},
+  {pattern:/applock.*hack|bypass.*lock|unlock\s*pattern/i, label:'Lock Bypass Tool', threat:'Security risk', score:6},
+  {pattern:/calculator.*vault|private\s*photo.*vault.*hide|secret\s*folder.*hide/i, label:'Hidden Vault App (common stalkerware cover)', threat:'Privacy risk', score:4},
+];
+
+const CAT_LABELS = {perf:'Performance', app:'App Behavior', net:'Network/Data', stor:'Storage', priv:'Privacy', config:'Security Posture'};
+const CAT_COLORS = {perf:'var(--primary-text)', app:'var(--red)', net:'var(--purple)', stor:'var(--gold)', priv:'var(--teal)', config:'var(--t2)'};
+
+function runMobileAudit(){
+  const checks = [...document.querySelectorAll('.ma-chk:checked')];
+  let totalScore = 0;
+  const catScores = {};
+  const threats = [];
+
+  checks.forEach(c=>{
+    const s = parseInt(c.dataset.score)||0;
+    totalScore += s;
+    const cat = c.dataset.cat;
+    catScores[cat] = (catScores[cat]||0)+s;
+    if(c.dataset.threat) threats.push({cat, threat: c.dataset.threat, label: c.closest('label').textContent.trim()});
+  });
+
+  // App pattern check
+  const appText = document.getElementById('ma-applist').value;
+  const appFlagged = [];
+  if(appText.trim()){
+    const lines = appText.split('\n').map(l=>l.trim()).filter(Boolean);
+    lines.forEach(app=>{
+      RISKY_APP_PATTERNS.forEach(p=>{
+        if(p.pattern.test(app)){
+          const already = appFlagged.find(x=>x.app===app&&x.label===p.label);
+          if(!already){
+            appFlagged.push({app, label:p.label, threat:p.threat, score:p.score});
+            totalScore += p.score;
+            catScores['app'] = (catScores['app']||0)+p.score;
+            threats.push({cat:'app', threat:p.threat, label:`App detected: "${app}" — ${p.label}`});
+          }
+        }
+      });
+    });
+  }
+
+  // Render app flags inline
+  const appFlagEl = document.getElementById('ma-app-flags');
+  if(appFlagged.length){
+    appFlagEl.innerHTML = `<div style="font-weight:700;font-size:12px;color:var(--red);margin-bottom:8px">Flagged Apps (${appFlagged.length}):</div>`+
+      appFlagged.map(f=>`<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:7px;font-size:12px">
+        <span class="badge badge-red">${f.app}</span>
+        <span style="color:var(--t2)">${f.label} — <em>${f.threat}</em> (risk +${f.score})</span>
+      </div>`).join('');
+  } else {
+    appFlagEl.innerHTML = appText.trim() ? '<div style="color:var(--green);font-size:12px">No known risky apps detected from the list provided.</div>' : '';
+  }
+
+  // Risk level
+  let riskLevel, riskColor, riskBg, riskIcon;
+  if(totalScore === 0){riskLevel='CLEAN — No Issues Detected';riskColor='var(--green)';riskBg='var(--green-tint)';riskIcon='shield';}
+  else if(totalScore <= 5){riskLevel='LOW RISK';riskColor='var(--green)';riskBg='var(--green-tint)';riskIcon='shield';}
+  else if(totalScore <= 15){riskLevel='MODERATE RISK';riskColor='var(--gold)';riskBg='var(--gold-tint)';riskIcon='alert-tri';}
+  else if(totalScore <= 25){riskLevel='HIGH RISK';riskColor='var(--primary-text)';riskBg='var(--primary-tint)';riskIcon='alert-tri';}
+  else{riskLevel='CRITICAL RISK — IMMEDIATE ACTION REQUIRED';riskColor='var(--red)';riskBg='var(--red-tint)';riskIcon='alert-tri';}
+
+  const platform = document.getElementById('ma-platform').value;
+  const model = document.getElementById('ma-model').value||'—';
+  const osver = document.getElementById('ma-osver').value||'—';
+  const storage = document.getElementById('ma-storage').value||'—';
+  const now = new Date();
+  const auditDate = now.toLocaleString('en-NP',{dateStyle:'full',timeStyle:'short'});
+
+  document.getElementById('ma-score-banner').style.cssText =
+    `background:${riskBg};border-color:${riskColor};padding:20px 24px;border-radius:var(--r2);margin-bottom:16px;border:2px solid`;
+  document.getElementById('ma-score-banner').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <svg style="width:38px;height:38px;stroke:${riskColor};stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0" viewBox="0 0 24 24">
+        ${riskIcon==='shield'?'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+          :'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'}
+      </svg>
+      <div>
+        <div style="font-size:20px;font-weight:800;color:${riskColor};letter-spacing:-.3px">${riskLevel}</div>
+        <div style="font-size:12px;color:${riskColor};opacity:.8;margin-top:3px">Risk Score: ${totalScore} points · ${threats.length} indicator${threats.length!==1?'s':''} flagged · Audit: ${auditDate}</div>
+        <div style="font-size:11.5px;color:${riskColor};opacity:.7;margin-top:1px">Device: ${model} · ${osver} · Storage: ${storage}</div>
+      </div>
+    </div>`;
+
+  // Findings by category
+  const findingsEl = document.getElementById('ma-findings');
+  if(threats.length === 0){
+    findingsEl.innerHTML = `<div class="ma-finding-card low" style="color:var(--green)"><strong>No threat indicators found.</strong> The device shows no current signs of malware or dangerous apps based on the information provided.</div>`;
+  } else {
+    const bycat = {};
+    threats.forEach(t=>{ (bycat[t.cat]=bycat[t.cat]||[]).push(t); });
+    const scoreThresh = totalScore > 25 ? 'crit' : totalScore > 15 ? 'high' : totalScore > 5 ? 'med' : 'low';
+    findingsEl.innerHTML = `<div style="font-weight:800;margin-bottom:10px">Findings by Category</div>`+
+      Object.entries(bycat).map(([cat,items])=>{
+        const catScore = catScores[cat]||0;
+        const sev = catScore >= 15 ? 'crit' : catScore >= 8 ? 'high' : catScore >= 4 ? 'med' : 'low';
+        const sevLabel = {crit:'CRITICAL',high:'HIGH',med:'MEDIUM',low:'LOW'}[sev];
+        const sevColor = {crit:'var(--red)',high:'var(--primary-text)',med:'var(--gold)',low:'var(--green)'}[sev];
+        return `<div class="ma-finding-card ${sev}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <strong style="color:${CAT_COLORS[cat]||'var(--text)'}">${CAT_LABELS[cat]||cat}</strong>
+            <span class="badge" style="background:${sevColor};color:#fff">${sevLabel} · +${catScore} pts</span>
+          </div>
+          ${items.map(i=>`<div style="font-size:12.5px;color:var(--t2);margin-bottom:6px;display:flex;gap:8px;align-items:flex-start">
+            <span style="color:${sevColor};flex-shrink:0">▸</span>
+            <span><strong style="color:var(--text)">${i.label}</strong><br><span style="font-size:11px;font-family:var(--mono);color:var(--t3)">Threat class: ${i.threat}</span></span>
+          </div>`).join('')}
+        </div>`;
+      }).join('');
+  }
+
+  // Recommendations
+  const recs = buildRecommendations(totalScore, catScores, appFlagged, platform);
+  document.getElementById('ma-recommendations').innerHTML = `
+    <div class="settings-card">
+      <div style="font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Remediation Recommendations</div>
+      <div>${recs.map((r,i)=>`<div class="ma-rec-item"><span class="ma-rec-num">${i+1}</span><div><strong>${r.title}</strong><br><span style="font-size:12px;color:var(--t2)">${r.detail}</span></div></div>`).join('')}</div>
+    </div>`;
+
+  document.getElementById('ma-results').style.display = 'block';
+  document.getElementById('ma-results').scrollIntoView({behavior:'smooth',block:'start'});
+
+  // Store for export
+  window._maLastAudit = {totalScore, riskLevel, threats, catScores, appFlagged, recs, auditDate, model, osver, storage, platform};
+}
+
+function buildRecommendations(score, catScores, appFlagged, platform){
+  const recs = [];
+  if(score === 0) return [{title:'No action required at this time', detail:'Continue regular security hygiene: keep OS updated, use strong PINs, avoid sideloading apps.'}];
+
+  if(appFlagged.length > 0)
+    recs.push({title:'Uninstall Flagged Applications Immediately', detail:`Remove ${appFlagged.map(a=>'"'+a.app+'"').join(', ')} from device. Go to Settings → Apps → select the app → Uninstall. Restart the device after removal.`});
+
+  if((catScores['app']||0) >= 5)
+    recs.push({title:'Audit All Installed Apps', detail:'Open Settings → Apps/Application Manager. Review every app you do not recognize. Remove unfamiliar apps. Check recently installed apps (sort by install date).'});
+
+  if((catScores['priv']||0) >= 5 || (catScores['net']||0) >= 5)
+    recs.push({title:'Change All Account Passwords Immediately', detail:'Change passwords for email, banking, social media, and work accounts. Enable two-factor authentication (2FA) on all critical accounts. Do this from a DIFFERENT, clean device.'});
+
+  if((catScores['stor']||0) >= 5)
+    recs.push({title:'Check for Ransomware / File Encryption', detail:'Navigate to your internal storage and SD card. Look for files with unusual extensions (.encrypted, .locked, .crypt). If found, do not pay ransom — contact cybersecurity authorities. Back up unaffected files to a clean PC first.'});
+
+  if((catScores['config']||0) >= 4){
+    if(platform === 'android')
+      recs.push({title:'Harden Android Security Settings', detail:'Go to Settings → Security: enable screen lock (PIN/biometric), disable "Install unknown apps", disable USB debugging if not needed. Settings → Developer Options → turn off if enabled.'});
+    else if(platform === 'ios')
+      recs.push({title:'Harden iOS Security Settings', detail:'Settings → Face ID & Passcode: enable a strong 6-digit PIN. Settings → Privacy & Security → Lockdown Mode (if high-risk). Remove jailbreak if applicable.'});
+  }
+
+  if((catScores['net']||0) >= 4)
+    recs.push({title:'Monitor Data Usage & Network Connections', detail:'Settings → Network → Data Usage: identify apps with unexplained data spikes. Revoke background data access for suspicious apps. Use a reputable paid VPN on public Wi-Fi.'});
+
+  if(score >= 10)
+    recs.push({title:'Run a Reputable Mobile Security Scan', detail:'Install a reputable security app: Malwarebytes for Mobile (Android/iOS), Bitdefender Mobile Security, or Kaspersky for Mobile. Run a full device scan. Avoid free "cleaner" apps — most are adware themselves.'});
+
+  if(score >= 16)
+    recs.push({title:'Perform a Factory Reset (If Infection Confirmed)', detail:'Back up contacts and essential documents to a PC first. Then: Settings → General Management → Reset → Factory Data Reset (Android) or Settings → General → Transfer or Reset iPhone → Erase All Content (iOS). Reinstall apps ONLY from official stores after reset.'});
+
+  if(score >= 16)
+    recs.push({title:'Report to IT/Security Team Immediately', detail:'If this is a corporate device, isolate it from company Wi-Fi and VPN NOW. Contact your IT security team or managed security service provider (MSSP). Preserve logs and do not wipe until forensic evidence is captured if incident response is required.'});
+
+  recs.push({title:'Establish Ongoing Security Hygiene', detail:'Keep OS and all apps updated. Only install apps from official stores (Google Play / Apple App Store). Review app permissions quarterly: Settings → Apps → Permissions. Enable Find My Device / Find My iPhone. Use a password manager.'});
+
+  return recs;
+}
+
+function resetMobileAudit(){
+  document.querySelectorAll('.ma-chk').forEach(c=>{c.checked=false;c.closest('label').classList.remove('sel');});
+  document.getElementById('ma-applist').value='';
+  document.getElementById('ma-app-flags').innerHTML='';
+  document.getElementById('ma-results').style.display='none';
+  ['ma-platform','ma-osver','ma-model','ma-storage','ma-appcount','ma-lastpatch'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  window._maLastAudit=null;
+}
+
+function exportMobileReport(){
+  const d = window._maLastAudit;
+  if(!d){showToast('Run the audit first before exporting','warn');return;}
+  const lines = [
+    '╔══════════════════════════════════════════════════════════════╗',
+    '║         MOBILE STORAGE & MALWARE AUDIT REPORT               ║',
+    '║         G.P. Rajbahak & Co., Chartered Accountants           ║',
+    '╚══════════════════════════════════════════════════════════════╝',
+    '',
+    `Audit Date    : ${d.auditDate}`,
+    `Device        : ${d.model}`,
+    `OS Version    : ${d.osver}`,
+    `Platform      : ${d.platform||'Not specified'}`,
+    `Storage       : ${d.storage}`,
+    '',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    `OVERALL RISK   : ${d.riskLevel}`,
+    `RISK SCORE     : ${d.totalScore} points`,
+    `INDICATORS     : ${d.threats.length} flag(s) identified`,
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '',
+    'FINDINGS:',
+    '',
+    ...d.threats.map((t,i)=>`  ${i+1}. [${(CAT_LABELS[t.cat]||t.cat).toUpperCase()}] ${t.label}\n     Threat Class: ${t.threat}`),
+    '',
+    d.appFlagged.length > 0 ? 'FLAGGED APPS:\n'+d.appFlagged.map(a=>`  • ${a.app} — ${a.label} (${a.threat})`).join('\n') : 'FLAGGED APPS: None detected',
+    '',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    'RECOMMENDATIONS:',
+    '',
+    ...d.recs.map((r,i)=>`  ${i+1}. ${r.title}\n     ${r.detail}`),
+    '',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    'DISCLAIMER: This is a self-assessment tool. Findings are based on',
+    'symptom indicators reported by the user. A professional forensic',
+    'analysis may be required to confirm malware infection.',
+    'Generated by GPR Practice OS — Mobile Security Audit Module',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+  ];
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mobile-security-audit-${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Audit report downloaded successfully','success');
 }
 
 // ════════ THEME / MODAL UX / INIT ════════
